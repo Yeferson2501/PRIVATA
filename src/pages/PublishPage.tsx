@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AdDetail } from '../components/AdDetail'
 import { useAds } from '../context/AdsContext'
 import { categoryLabel, contactError, cop, digitsOnly, modalityLabel, unitLabel } from '../lib/format'
@@ -69,6 +69,23 @@ function validate(draft: Draft) {
   return errors
 }
 
+function fromAd(ad: Ad): Draft {
+  return {
+    name: ad.name,
+    title: ad.title,
+    category: ad.category,
+    city: ad.city,
+    modality: ad.modality,
+    price: String(ad.price),
+    unit: ad.unit,
+    coverage: ad.coverage,
+    availability: ad.availability,
+    description: ad.description,
+    contact: ad.contact,
+    contactKind: ad.contactKind,
+  }
+}
+
 function toAd(draft: Draft, id: string, createdAt: number): Ad {
   return {
     id,
@@ -93,12 +110,19 @@ function toAd(draft: Draft, id: string, createdAt: number): Ad {
 }
 
 export function PublishPage() {
-  useTitle('Publicar')
+  const [params] = useSearchParams()
+  const editId = params.get('editar') ?? ''
+  return <PublishForm key={editId || 'nuevo'} editId={editId} />
+}
+
+function PublishForm({ editId }: { editId: string }) {
   const navigate = useNavigate()
-  const { publish } = useAds()
-  const idRef = useRef(crypto.randomUUID())
-  const createdRef = useRef(0)
-  const [draft, setDraft] = useState<Draft>(EMPTY)
+  const { publish, userAds } = useAds()
+  const existing = userAds.find((ad) => ad.owner && ad.id === editId) ?? null
+  useTitle(existing ? 'Editar anuncio' : 'Publicar')
+  const idRef = useRef(existing?.id ?? crypto.randomUUID())
+  const createdRef = useRef(existing?.createdAt ?? 0)
+  const [draft, setDraft] = useState<Draft>(existing ? fromAd(existing) : EMPTY)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [phase, setPhase] = useState<'edit' | 'review'>('edit')
 
@@ -115,7 +139,7 @@ export function PublishPage() {
       document.getElementById(first)?.focus()
       return
     }
-    createdRef.current = Date.now()
+    if (!createdRef.current) createdRef.current = Date.now()
     setPhase('review')
     window.scrollTo({ top: 0, behavior: 'auto' })
   }
@@ -129,14 +153,32 @@ export function PublishPage() {
   const priceNumber = Number(digitsOnly(draft.price))
   const previewAd = phase === 'review' ? toAd(draft, idRef.current, createdRef.current || Date.now()) : null
 
+  if (editId && !existing) {
+    return (
+      <div className="page">
+        <div className="wrap empty">
+          <h1>No encontramos ese anuncio</h1>
+          <p>Solo puedes editar anuncios publicados en este navegador.</p>
+          <Link className="btn btn-primary" to="/mis-anuncios">
+            Volver a tus anuncios
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="page">
       <div className="wrap">
         {phase === 'edit' ? (
           <div className="publish-layout">
             <form noValidate onSubmit={review}>
-              <h1>Publica tu anuncio</h1>
-              <p className="lead">Se guarda en este navegador. Revísalo antes de publicarlo y elimínalo cuando quieras.</p>
+              <h1>{existing ? 'Edita tu anuncio' : 'Publica tu anuncio'}</h1>
+              <p className="lead">
+                {existing
+                  ? 'Los cambios quedan en este navegador cuando confirmes la revisión.'
+                  : 'Se guarda en este navegador. Revísalo antes de publicarlo y elimínalo cuando quieras.'}
+              </p>
               {Object.keys(errors).length > 0 ? (
                 <p className="form-error" role="alert">
                   Revisa los campos marcados antes de continuar.
@@ -227,13 +269,17 @@ export function PublishPage() {
             </aside>
           </div>
         ) : (
-          <div className="publish-layout">
+          <div className="publish-layout is-review">
             <div>
               <h1>Así se verá tu anuncio</h1>
-              <p className="lead">Si confirmas, queda en Explorar y en Mis anuncios de este navegador.</p>
+              <p className="lead">
+                {existing
+                  ? 'Si confirmas, se actualiza la ficha de este navegador.'
+                  : 'Si confirmas, queda en Explorar y en Mis anuncios de este navegador.'}
+              </p>
               <div className="gate-actions">
                 <button className="btn btn-primary" type="button" onClick={confirm}>
-                  Publicar anuncio
+                  {existing ? 'Guardar cambios' : 'Publicar anuncio'}
                 </button>
                 <button className="btn btn-ghost" type="button" onClick={() => setPhase('edit')}>
                   Seguir editando

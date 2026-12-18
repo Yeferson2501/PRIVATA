@@ -65,6 +65,19 @@ export function Filters({
           ))}
         </div>
       </div>
+      <div className="field">
+        <span id="hoy-label">Disponibilidad</span>
+        <div className="chips" role="group" aria-labelledby="hoy-label">
+          <button
+            type="button"
+            className={filters.today ? 'chip active' : 'chip'}
+            aria-pressed={filters.today}
+            onClick={() => onChange({ today: !filters.today })}
+          >
+            Disponible hoy
+          </button>
+        </div>
+      </div>
       <div className="filter-grid">
         <div className="field">
           <label htmlFor="ciudad">Ciudad</label>

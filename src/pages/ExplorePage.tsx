@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
-import { AdCard } from '../components/AdCard'
+import { AdGrid } from '../components/AdCard'
 import { Filters } from '../components/Filters'
 import { useAds } from '../context/AdsContext'
 import { applyFilters, filtersToParams, hasActiveFilters, parseFilters, priceInvalid } from '../lib/filter'
@@ -22,8 +22,10 @@ export function ExplorePage() {
   return (
     <div className="page">
       <div className="wrap">
-        <h1>Explorar anuncios</h1>
-        <p className="lead">Filtra por palabra, categoría, ciudad, modalidad y precio. La lista cambia mientras escribes.</p>
+        <header className="page-head">
+          <h1>Explorar</h1>
+          <p className="lead">Filtra por palabra, categoría, ciudad, modalidad, tarifa y si está disponible hoy.</p>
+        </header>
         <Filters
           filters={filters}
           invalidPrice={invalid}
@@ -38,11 +40,7 @@ export function ExplorePage() {
             <p className="meta">Prueba con otra palabra o limpia los filtros.</p>
           </div>
         ) : (
-          <div className="stack">
-            {results.map((ad) => (
-              <AdCard key={ad.id} ad={ad} />
-            ))}
-          </div>
+          <AdGrid ads={results} />
         )}
       </div>
     </div>

@@ -24,6 +24,7 @@ export function parseFilters(params: URLSearchParams): Filters {
     min: parseMoney(params.get('min')),
     max: parseMoney(params.get('max')),
     sort: SORTS.has(sort as SortId) ? (sort as SortId) : 'recientes',
+    today: params.get('hoy') === '1',
   }
 }
 
@@ -36,6 +37,7 @@ export function filtersToParams(filters: Filters) {
   if (filters.min != null) params.set('min', String(filters.min))
   if (filters.max != null) params.set('max', String(filters.max))
   if (filters.sort !== 'recientes') params.set('orden', filters.sort)
+  if (filters.today) params.set('hoy', '1')
   return params
 }
 
@@ -51,8 +53,33 @@ export function hasActiveFilters(filters: Filters) {
       filters.modality ||
       filters.min != null ||
       filters.max != null ||
-      filters.sort !== 'recientes',
+      filters.sort !== 'recientes' ||
+      filters.today,
   )
+}
+
+const WEEK = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'] as const
+
+/** true si el texto de disponibilidad cubre el día de `now` (domingo = 0). */
+export function availableToday(availability: string, now = new Date()) {
+  const plain = availability
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+  if (plain.includes('todos los dias')) return true
+  const mentions = [...plain.matchAll(/domingo|lunes|martes|miercoles|jueves|viernes|sabado/g)].map((match) =>
+    WEEK.indexOf(match[0] as (typeof WEEK)[number]),
+  )
+  if (mentions.length === 0) return false
+  const today = now.getDay()
+  if (plain.includes(' a ') && mentions.length >= 2) {
+    const start = mentions[0]
+    const end = mentions[mentions.length - 1]
+    if (start == null || end == null) return false
+    if (start <= end) return today >= start && today <= end
+    return today >= start || today <= end
+  }
+  return mentions.includes(today)
 }
 
 function normalize(value: string) {
@@ -72,6 +99,7 @@ export function applyFilters(ads: Ad[], filters: Filters) {
     if (filters.modality && ad.modality !== filters.modality) return false
     if (min != null && ad.price < min) return false
     if (max != null && ad.price > max) return false
+    if (filters.today && !availableToday(ad.availability)) return false
     if (!query) return true
     const haystack = normalize(
       [ad.name, ad.title, ad.description, ad.city, ad.coverage, categoryLabel(ad.category)].join(' '),

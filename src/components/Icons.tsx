@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 
-type Name = 'search' | 'chevron' | 'star' | 'close' | 'plus' | 'trash' | 'pin' | 'clock' | 'home' | 'user'
+type Name = 'search' | 'chevron' | 'star' | 'close' | 'plus' | 'trash' | 'pin' | 'clock' | 'home' | 'user' | 'heart' | 'arrow' | 'menu'
 
 const PATHS: Record<Name, ReactNode> = {
   search: <path d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm9.5 1.5-4.8-4.8" />,
   chevron: <path d="m9 6 6 6-6 6" />,
-  star: <path d="m12 3.2 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.6 7.2 18.1l.9-5.4L4.2 8.9l5.4-.8L12 3.2Z" fill="currentColor" stroke="none" />,
+  star: <path d="m12 3.2 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.6 7.2 18.1l.9-5.4L4.2 8.9l5.4-.8L12 3.2Z" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
   trash: (
@@ -39,17 +39,27 @@ const PATHS: Record<Name, ReactNode> = {
       <path d="M5.6 19.2c1.3-2.8 3.4-4.2 6.4-4.2s5.1 1.4 6.4 4.2" />
     </>
   ),
+  heart: <path d="M12 20s-7-4.35-7-9.1A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7 2.7C19 15.65 12 20 12 20Z" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  menu: (
+    <>
+      <path d="M5 8h14" />
+      <path d="M5 12h14" />
+      <path d="M8 16h11" />
+    </>
+  ),
 }
 
-export function Icon({ name, size = 20 }: { name: Name; size?: number }) {
+export function Icon({ name, size = 20, filled = false }: { name: Name; size?: number; filled?: boolean }) {
+  const solid = filled && (name === 'heart' || name === 'star')
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={solid ? 'currentColor' : 'none'}
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth={solid ? 0 : 1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

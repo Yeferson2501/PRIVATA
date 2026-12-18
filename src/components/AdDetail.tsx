@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
+import { useFlight } from '../context/Flight'
 import {
   categoryLabel,
   contactHref,
@@ -10,76 +11,135 @@ import {
   ratingText,
   unitLabel,
 } from '../lib/format'
+import { coverFor } from '../lib/media'
 import type { Ad } from '../types'
+import { AdGrid } from './AdCard'
 import { ConfirmDelete } from './ConfirmDelete'
 import { Icon } from './Icons'
 
-export function AdDetail({ ad, preview = false, onDelete }: { ad: Ad; preview?: boolean; onDelete?: () => void }) {
+export function AdDetail({
+  ad,
+  preview = false,
+  onDelete,
+  related = [],
+}: {
+  ad: Ad
+  preview?: boolean
+  onDelete?: () => void
+  related?: Ad[]
+}) {
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   const href = contactHref(ad)
   const titleId = useId()
+  const frameRef = useRef<HTMLDivElement>(null)
+  const { flight, land } = useFlight()
+  const cover = coverFor(ad)
+  const flying = !preview && flight?.id === ad.id
+
+  useLayoutEffect(() => {
+    if (preview || !flight || flight.id !== ad.id || flight.to) return
+    window.scrollTo(0, 0)
+    const node = frameRef.current
+    if (!node) return
+    land(node.getBoundingClientRect())
+  }, [ad.id, flight, land, preview])
+
+  const facts = [
+    ['Categoría', categoryLabel(ad.category)],
+    ['Ciudad', ad.city],
+    ['Modalidad', modalityLabel(ad.modality)],
+    ['Cobertura', ad.coverage],
+    ['Disponibilidad', ad.availability],
+    ['Calificación', ad.reviewCount > 0 ? `${ratingText(ad.rating)} · ${ad.reviewCount}` : 'Sin reseñas'],
+  ]
 
   return (
-    <article className="detail">
-      <div className="detail-main">
-        {preview ? null : (
-          <Link className="back" to="/explorar">
-            Volver a explorar
-          </Link>
-        )}
-        <p className={ad.demo ? 'badge badge-demo' : 'badge'}>{ad.demo ? 'Demostración' : 'Tu anuncio'}</p>
-        <h1>{ad.name}</h1>
-        <p className="offer">{ad.title}</p>
-        <p className="meta">
-          {categoryLabel(ad.category)} · {ad.city} · {modalityLabel(ad.modality)}
-        </p>
-        <div className="prose">
-          {ad.description.split('\n').map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
+    <article className={preview ? 'detail is-preview' : 'detail'}>
+      {preview ? null : (
+        <div className="detail-band">
+          <nav className="crumbs" aria-label="Ruta">
+            <Link to="/">Inicio</Link>
+            <span aria-hidden="true">›</span>
+            <Link to="/explorar">Explorar</Link>
+            <span aria-hidden="true">›</span>
+            <Link to={`/explorar?categoria=${ad.category}`}>{categoryLabel(ad.category)}</Link>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">{ad.name}</span>
+          </nav>
         </div>
-        {ad.review ? (
-          <figure className="review">
-            <figcaption>
-              Reseña de ejemplo · {ratingText(ad.review.score)} de 5 · {ad.review.author}
-            </figcaption>
-            <blockquote>{ad.review.text}</blockquote>
+      )}
+      <div className="detail-body">
+        <div className="detail-grid">
+          <div className="detail-photo" ref={frameRef}>
+            <img
+              src={cover.src}
+              alt=""
+              style={{ objectPosition: cover.position, opacity: flying ? 0 : 1 }}
+            />
+          </div>
+          <div className="detail-copy">
+            <p className={ad.demo ? 'badge badge-demo' : 'badge'}>{ad.demo ? 'Demostración' : 'Tu anuncio'}</p>
+            <h1 className="detail-name">{ad.name}</h1>
+            <p className="detail-offer">{ad.title}</p>
             <p className="meta">
-              Calificación de ejemplo {ratingText(ad.rating)} · {ad.reviewCount} reseñas
+              {categoryLabel(ad.category)} · {ad.city} · {modalityLabel(ad.modality)}
             </p>
-          </figure>
-        ) : (
-          <p className="meta">Todavía no hay reseñas. En esta versión solo el catálogo de demostración trae una.</p>
-        )}
-        {ad.owner ? (
-          <p className="meta">Guardado en este navegador. Si borras los datos del sitio, este anuncio desaparece.</p>
+            <div className="prose">
+              {ad.description.split('\n').map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
+            {ad.review ? (
+              <figure className="review">
+                <figcaption>
+                  Reseña de ejemplo · {ratingText(ad.review.score)} de 5 · {ad.review.author}
+                </figcaption>
+                <blockquote>{ad.review.text}</blockquote>
+              </figure>
+            ) : (
+              <p className="meta">Todavía no hay reseñas. En esta versión solo el catálogo de demostración trae una.</p>
+            )}
+            <div className="contact-card">
+              <p className="contact-price">
+                {cop(ad.price)} <span>/ {unitLabel(ad.unit)}</span>
+              </p>
+              <button className="cta-contact" type="button" onClick={() => setOpen(true)}>
+                Contactar
+              </button>
+              {ad.demo ? (
+                <p className="meta">Perfil ficticio. Este botón no abre un chat ni comparte tus datos.</p>
+              ) : (
+                <p className="meta">Guardado en este navegador. Si borras los datos del sitio, este anuncio desaparece.</p>
+              )}
+              {ad.owner && !preview ? (
+                <div className="owner-actions">
+                  <Link className="btn btn-ghost" to={`/publicar?editar=${ad.id}`}>
+                    Editar
+                  </Link>
+                  {onDelete ? <ConfirmDelete onConfirm={onDelete} /> : null}
+                </div>
+              ) : null}
+            </div>
+            <dl className="attrs">
+              {facts.map(([label, value]) => (
+                <div className="attr" key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+        {!preview && related.length > 0 ? (
+          <section className="similar">
+            <div className="section-head">
+              <h2>Anuncios similares</h2>
+            </div>
+            <AdGrid ads={related} />
+          </section>
         ) : null}
       </div>
-      <aside className="detail-side">
-        <p className="price price-lg">
-          <strong>{cop(ad.price)}</strong>
-          <span> / {unitLabel(ad.unit)}</span>
-        </p>
-        <dl className="facts">
-          <div>
-            <dt>
-              <Icon name="pin" size={16} /> Cobertura
-            </dt>
-            <dd>{ad.coverage}</dd>
-          </div>
-          <div>
-            <dt>
-              <Icon name="clock" size={16} /> Disponibilidad
-            </dt>
-            <dd>{ad.availability}</dd>
-          </div>
-        </dl>
-        <button className="btn btn-primary" type="button" onClick={() => setOpen(true)}>
-          Contactar
-        </button>
-        {onDelete ? <ConfirmDelete onConfirm={onDelete} /> : null}
-      </aside>
       {open ? <ContactDialog ad={ad} href={href} preview={preview} titleId={titleId} onClose={close} /> : null}
     </article>
   )

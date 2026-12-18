@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { AgeGate, BottomNav, Footer, Header } from './components/Chrome'
+import { Cursor } from './components/Cursor'
 import { AdsProvider, useAds } from './context/AdsContext'
+import { FavoritesProvider } from './context/Favorites'
+import { FlightProvider, useFlight } from './context/Flight'
 import { hasAdultConsent, grantAdultConsent } from './lib/storage'
 import { useTitle } from './lib/title'
 import { DetailPage } from './pages/DetailPage'
@@ -9,9 +12,15 @@ import { ExplorePage } from './pages/ExplorePage'
 import { HomePage } from './pages/HomePage'
 import { MinePage } from './pages/MinePage'
 import { PublishPage } from './pages/PublishPage'
+
 function Shell() {
   const location = useLocation()
   const { saveWarning } = useAds()
+  const { flight, clear } = useFlight()
+
+  useEffect(() => {
+    if (flight && !location.pathname.startsWith('/anuncio/')) clear()
+  }, [clear, flight, location.pathname])
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -66,25 +75,31 @@ function Missing() {
 export function App() {
   const [adult, setAdult] = useState(hasAdultConsent)
   const [declined, setDeclined] = useState(false)
-  if (!adult) {
-    return (
-      <AgeGate
-        declined={declined}
-        onAccept={() => {
-          grantAdultConsent()
-          setAdult(true)
-        }}
-        onDecline={() => setDeclined(true)}
-        onBack={() => setDeclined(false)}
-      />
-    )
-  }
   const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
   return (
-    <AdsProvider>
-      <BrowserRouter basename={basename}>
-        <Shell />
-      </BrowserRouter>
-    </AdsProvider>
+    <>
+      <Cursor />
+      {adult ? (
+        <FavoritesProvider>
+          <AdsProvider>
+            <BrowserRouter basename={basename}>
+              <FlightProvider>
+                <Shell />
+              </FlightProvider>
+            </BrowserRouter>
+          </AdsProvider>
+        </FavoritesProvider>
+      ) : (
+        <AgeGate
+          declined={declined}
+          onAccept={() => {
+            grantAdultConsent()
+            setAdult(true)
+          }}
+          onDecline={() => setDeclined(true)}
+          onBack={() => setDeclined(false)}
+        />
+      )}
+    </>
   )
 }
