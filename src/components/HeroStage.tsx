@@ -2,9 +2,16 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { SLIDES } from '../lib/media'
 import { easeInOutCubic, useReducedMotion } from '../lib/motion'
 
-const WIPE_MS = 1250
+const WIPE_MS = 560
 
 type Ring = { x: number; y: number; s: number }
+type Wipe = { from: number; to: number }
+
+function clearSlideMotion(node: HTMLElement | null) {
+  if (!node) return
+  node.style.maskImage = ''
+  node.style.setProperty('-webkit-mask-image', '')
+}
 
 function HeroTitle({ lines }: { lines: [string, string] }) {
   let count = 0
@@ -35,22 +42,27 @@ export function HeroStage({ paused }: { paused: boolean }) {
   const photoRefs = useRef<Array<HTMLDivElement | null>>([])
   const bandRefs = useRef<Array<HTMLDivElement | null>>([])
   const [index, setIndex] = useState(0)
-  const [wipe, setWipe] = useState<{ from: number; to: number } | null>(null)
+  const [wipe, setWipe] = useState<Wipe | null>(null)
   const [ring, setRing] = useState<Ring>({ x: 70, y: 70, s: 140 })
   const indexRef = useRef(0)
-  const busy = useRef(false)
+  const wipeRef = useRef<Wipe | null>(null)
   const reduceRef = useRef(reduce)
   indexRef.current = index
   reduceRef.current = reduce
 
   const begin = useCallback((to: number) => {
-    if (to === indexRef.current || busy.current) return
+    const from = wipeRef.current ? wipeRef.current.to : indexRef.current
+    if (to === from) return
     if (reduceRef.current) {
+      wipeRef.current = null
+      indexRef.current = to
+      setWipe(null)
       setIndex(to)
       return
     }
-    busy.current = true
-    setWipe({ from: indexRef.current, to })
+    const next = { from, to }
+    wipeRef.current = next
+    setWipe(next)
   }, [])
 
   useLayoutEffect(() => {
@@ -59,6 +71,13 @@ export function HeroStage({ paused }: { paused: boolean }) {
     const inPhoto = photoRefs.current[wipe.to]
     const outPhoto = photoRefs.current[wipe.from]
     const band = bandRefs.current[wipe.to]
+    slideRefs.current.forEach(clearSlideMotion)
+    photoRefs.current.forEach((node) => {
+      if (node) node.style.transform = ''
+    })
+    bandRefs.current.forEach((node) => {
+      if (node) node.style.opacity = '0'
+    })
     const hidden = 'linear-gradient(to left, transparent 0%, transparent 0%)'
     if (incoming) {
       incoming.style.maskImage = hidden
@@ -76,8 +95,8 @@ export function HeroStage({ paused }: { paused: boolean }) {
         incoming.style.maskImage = mask
         incoming.style.setProperty('-webkit-mask-image', mask)
       }
-      if (inPhoto) inPhoto.style.transform = `scale(${1.12 - p * 0.12}) translate3d(${(1 - p) * 3}%, 0, 0)`
-      if (outPhoto) outPhoto.style.transform = `scale(${1 + p * 0.06}) translate3d(${-p * 2.2}%, 0, 0)`
+      if (inPhoto) inPhoto.style.transform = `scale(${1.035 - p * 0.035}) translate3d(${(1 - p) * 0.8}%, 0, 0)`
+      if (outPhoto) outPhoto.style.transform = `scale(${1 + p * 0.02}) translate3d(${-p * 0.6}%, 0, 0)`
       if (band) {
         band.style.left = `${100 - (solid + lead) / 2}%`
         band.style.opacity = raw > 0.04 && raw < 0.96 ? '1' : '0'
@@ -86,14 +105,12 @@ export function HeroStage({ paused }: { paused: boolean }) {
         frame = requestAnimationFrame(step)
         return
       }
-      if (incoming) {
-        incoming.style.maskImage = ''
-        incoming.style.setProperty('-webkit-mask-image', '')
-      }
+      clearSlideMotion(incoming)
       if (inPhoto) inPhoto.style.transform = ''
       if (outPhoto) outPhoto.style.transform = ''
       if (band) band.style.opacity = '0'
-      busy.current = false
+      indexRef.current = wipe.to
+      wipeRef.current = null
       setIndex(wipe.to)
       setWipe(null)
     }
@@ -154,6 +171,8 @@ export function HeroStage({ paused }: { paused: boolean }) {
     return () => visual.removeEventListener('pointermove', onMove)
   }, [reduce])
 
+  const shown = wipe ? wipe.to : index
+
   useLayoutEffect(() => {
     const root = railRef.current
     if (!root) return
@@ -164,7 +183,7 @@ export function HeroStage({ paused }: { paused: boolean }) {
       const gap = parseFloat(style.getPropertyValue('--thumb-gap')) || 16
       setRing({
         x: active / 2,
-        y: index * (idle + gap) + active / 2,
+        y: shown * (idle + gap) + active / 2,
         s: active,
       })
     }
@@ -172,9 +191,8 @@ export function HeroStage({ paused }: { paused: boolean }) {
     const observer = new ResizeObserver(measure)
     observer.observe(root)
     return () => observer.disconnect()
-  }, [index])
+  }, [shown])
 
-  const shown = wipe ? wipe.to : index
   const slide = SLIDES[shown] ?? SLIDES[0]
 
   return (
@@ -254,7 +272,7 @@ export function HeroStage({ paused }: { paused: boolean }) {
               aria-current={slideIndex === shown}
               onClick={() => begin(slideIndex)}
             >
-              <img src={item.image} alt="" style={{ objectPosition: item.position }} />
+              <img src={item.thumb} alt="" />
             </button>
           ))}
         </div>
