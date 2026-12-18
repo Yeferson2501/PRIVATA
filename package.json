@@ -12,6 +12,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@fontsource/bodoni-moda": "^5.3.1",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "react": "^19.3.1",
