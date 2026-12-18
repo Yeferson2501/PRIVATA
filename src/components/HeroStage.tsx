@@ -2,34 +2,131 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { SLIDES } from '../lib/media'
 import { easeInOutCubic, useReducedMotion } from '../lib/motion'
 
-const WIPE_MS = 560
+const AUTO_MS = 4000
+const TRANSITION_MS = 1040
 
-type Ring = { x: number; y: number; s: number }
 type Wipe = { from: number; to: number }
 
 const TONES = ['plum', 'peach', 'wine'] as const
 
-const SPARKS = [
-  { x: '16%', y: '26%', s: 7, c: 'rgba(255, 142, 114, 0.15)', d: '16s', delay: '-2s' },
-  { x: '74%', y: '14%', s: 12, c: 'rgba(227, 13, 114, 0.14)', d: '19s', delay: '-8s' },
-  { x: '86%', y: '38%', s: 6, c: 'rgba(255, 194, 168, 0.14)', d: '13s', delay: '-1s' },
-  { x: '28%', y: '62%', s: 9, c: 'rgba(255, 77, 147, 0.12)', d: '21s', delay: '-6s' },
-  { x: '54%', y: '20%', s: 5, c: 'rgba(255, 255, 255, 0.11)', d: '15s', delay: '-3s' },
-  { x: '92%', y: '66%', s: 8, c: 'rgba(255, 142, 114, 0.13)', d: '17s', delay: '-11s' },
-  { x: '8%', y: '46%', s: 6, c: 'rgba(227, 13, 114, 0.11)', d: '18s', delay: '-5s' },
-  { x: '42%', y: '72%', s: 10, c: 'rgba(255, 142, 114, 0.12)', d: '22s', delay: '-9s' },
-  { x: '64%', y: '48%', s: 5, c: 'rgba(255, 194, 168, 0.12)', d: '14s', delay: '-7s' },
+const SCENES = [
+  {
+    tone: TONES[0],
+    mark: '01',
+    note: 'Noche 01',
+    city: 'Bogotá',
+    coords: '4.7110° N  ·  74.0721° W',
+    meta: 'Altiplano  ·  colección privada',
+  },
+  {
+    tone: TONES[1],
+    mark: '02',
+    note: 'Noche 02',
+    city: 'Medellín',
+    coords: '6.2476° N  ·  75.5658° W',
+    meta: 'Valle  ·  perfiles destacados',
+  },
+  {
+    tone: TONES[2],
+    mark: '03',
+    note: 'Noche 03',
+    city: 'Cartagena',
+    coords: '10.3910° N  ·  75.4794° W',
+    meta: 'Caribe  ·  noches en la costa',
+  },
+] as const
+
+const BOKEH = [
+  { x: 8, y: 18, s: 128, hue: '255, 142, 114', a: 0.72, blur: 12 },
+  { x: 18, y: 30, s: 28, hue: '255, 247, 242', a: 0.95, blur: 0 },
+  { x: 5, y: 44, s: 16, hue: '255, 77, 147', a: 0.95, blur: 0 },
+  { x: 24, y: 12, s: 44, hue: '255, 194, 168', a: 0.85, blur: 2 },
+  { x: 36, y: 8, s: 14, hue: '255, 255, 255', a: 0.8, blur: 0 },
+  { x: 70, y: 10, s: 96, hue: '227, 13, 114', a: 0.5, blur: 14 },
+  { x: 84, y: 20, s: 22, hue: '255, 208, 226', a: 0.95, blur: 0 },
+  { x: 92, y: 14, s: 12, hue: '255, 255, 255', a: 0.9, blur: 0 },
+  { x: 78, y: 28, s: 18, hue: '255, 142, 114', a: 0.9, blur: 1 },
+  { x: 10, y: 68, s: 64, hue: '255, 77, 147', a: 0.48, blur: 8 },
+  { x: 16, y: 78, s: 18, hue: '255, 194, 168', a: 0.9, blur: 0 },
+  { x: 90, y: 64, s: 26, hue: '255, 208, 226', a: 0.75, blur: 1 },
+  { x: 62, y: 78, s: 36, hue: '255, 142, 114', a: 0.55, blur: 4 },
 ]
 
-function HeroAtmosphere({ tone, mark }: { tone: (typeof TONES)[number]; mark: string }) {
+type Cast = {
+  atmo: HTMLElement | null
+  far: HTMLElement | null
+  mid: HTMLElement | null
+  accent: HTMLElement | null
+  drift: HTMLElement | null
+  photo: HTMLElement | null
+  title: HTMLElement | null
+  dossier: HTMLElement | null
+}
+
+function castOf(slide: HTMLElement | null): Cast {
+  const pick = (selector: string) => slide?.querySelector<HTMLElement>(selector) ?? null
+  return {
+    atmo: pick('[data-atmo]'),
+    far: pick('[data-plane="far"]'),
+    mid: pick('[data-plane="mid"]'),
+    accent: pick('[data-plane="accent"]'),
+    drift: pick('[data-plane="photo"]'),
+    photo: pick('[data-model]'),
+    title: pick('.hero-title'),
+    dossier: pick('.dossier'),
+  }
+}
+
+function paint(node: HTMLElement | null, opacity: number) {
+  if (!node) return
+  const gone = opacity <= 0.001
+  node.style.opacity = gone ? '0' : opacity.toFixed(4)
+  node.style.visibility = gone ? 'hidden' : 'visible'
+}
+
+function fade(node: HTMLElement | null, opacity: number) {
+  if (!node) return
+  node.style.opacity = opacity <= 0.001 ? '0' : opacity.toFixed(4)
+}
+
+function drift(node: HTMLElement | null, amount: number, progress: number, dir: number, lift: number) {
+  if (!node) return
+  node.style.setProperty('--dx', (dir * amount * progress).toFixed(3))
+  node.style.setProperty('--dy', (dir * amount * lift * progress).toFixed(3))
+}
+
+function clearMotion(node: HTMLElement | null) {
+  if (!node) return
+  node.style.opacity = ''
+  node.style.visibility = ''
+  node.style.removeProperty('--dx')
+  node.style.removeProperty('--dy')
+  node.style.removeProperty('--ds')
+}
+
+function clearCast(cast: Cast) {
+  for (const node of Object.values(cast)) clearMotion(node)
+}
+
+function segment(p: number, start: number, end: number) {
+  if (p <= start) return 0
+  if (p >= end) return 1
+  return (p - start) / (end - start)
+}
+
+function HeroAtmosphere({ tone, mark, variant }: { tone: (typeof TONES)[number]; mark: string; variant: number }) {
   return (
-    <>
+    <div className="atmo" data-atmo>
+      <div className={`plate tone-${tone}`} />
       <div className={`plane-scroll plane-far tone-${tone}`} data-hero-far aria-hidden="true">
-        <div className="plane-shift plane-shift-far">
+        <div className="plane-shift plane-shift-far" data-plane="far">
           <div className="plane-art">
             <div className="glow glow-a" />
             <div className="glow glow-b" />
             <div className="glow glow-c" />
+            <div className="beam beam-a" />
+            <div className="beam beam-b" />
+            <div className="beam beam-c" />
             <div className="velvet" />
             <div className="horizon">
               <span /><span /><span /><span /><span /><span /><span />
@@ -38,47 +135,50 @@ function HeroAtmosphere({ tone, mark }: { tone: (typeof TONES)[number]; mark: st
         </div>
       </div>
       <div className="plane-scroll plane-mid" data-hero-mid aria-hidden="true">
-        <div className="plane-shift plane-shift-mid">
+        <div className="plane-shift plane-shift-mid" data-plane="mid">
           <div className="plane-art">
             <div className="editorial-grid" />
             <svg className="orbits" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-              <circle cx="250" cy="430" r="210" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="1.15" />
-              <circle cx="860" cy="360" r="270" fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="1.2" />
-              <circle cx="860" cy="360" r="390" fill="none" stroke="rgba(255,77,147,0.28)" strokeWidth="1.05" />
-              <path d="M60 150 H420" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-              <path d="M760 640 H1160" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-              <path d="M150 90 V520" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
-              <path d="M1040 180 V700" stroke="rgba(255,77,147,0.22)" strokeWidth="1" />
+              <circle cx="210" cy="250" r="168" fill="none" stroke="rgba(255,194,168,0.72)" strokeWidth="1.35" />
+              <circle cx="210" cy="250" r="248" fill="none" stroke="rgba(255,77,147,0.45)" strokeWidth="1.15" />
+              <circle cx="980" cy="190" r="150" fill="none" stroke="rgba(255,255,255,0.42)" strokeWidth="1.2" />
+              <circle cx="860" cy="360" r="300" fill="none" stroke="rgba(255,77,147,0.38)" strokeWidth="1.15" />
+              <path d="M48 150 H250" stroke="rgba(255,247,242,0.55)" strokeWidth="1.15" />
+              <path d="M48 150 V310" stroke="rgba(255,247,242,0.4)" strokeWidth="1.15" />
+              <path d="M760 640 H1160" stroke="rgba(255,194,168,0.45)" strokeWidth="1.1" />
+              <path d="M150 90 V460" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
+              <path d="M1040 120 V640" stroke="rgba(255,77,147,0.4)" strokeWidth="1.1" />
             </svg>
-            <div className="sparks">
-              {SPARKS.map((spark) => (
-                <span
-                  key={`${spark.x}-${spark.y}`}
-                  className="spark"
-                  style={{
-                    left: spark.x,
-                    top: spark.y,
-                    width: spark.s,
-                    height: spark.s,
-                    background: `radial-gradient(circle, ${spark.c}, transparent 72%)`,
-                    animationDuration: spark.d,
-                    animationDelay: spark.delay,
-                  }}
-                />
-              ))}
-            </div>
             <span className="hero-mark">{mark}</span>
           </div>
         </div>
       </div>
-    </>
+      <div className="plane-scroll plane-accent" data-hero-accent aria-hidden="true">
+        <div className="plane-shift plane-shift-accent" data-plane="accent">
+          <div className="plane-art">
+            <div className="bokeh">
+              {BOKEH.map((orb) => (
+                <span
+                  key={`${orb.x}-${orb.y}`}
+                  className="bokeh-orb"
+                  style={{
+                    left: `${orb.x + variant * 2.4}%`,
+                    top: `${orb.y + variant * 1.6}%`,
+                    width: orb.s,
+                    height: orb.s,
+                    filter: orb.blur ? `blur(${orb.blur}px)` : undefined,
+                    background: `radial-gradient(circle, rgba(${orb.hue}, ${orb.a}) 0%, rgba(${orb.hue}, ${orb.a * 0.45}) 38%, transparent 70%)`,
+                    animationDelay: `${-variant * 1.4 - orb.x / 12}s`,
+                    animationDuration: `${11 + (orb.s % 7)}s`,
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   )
-}
-
-function clearSlideMotion(node: HTMLElement | null) {
-  if (!node) return
-  node.style.maskImage = ''
-  node.style.setProperty('-webkit-mask-image', '')
 }
 
 function HeroTitle({ lines }: { lines: [string, string] }) {
@@ -107,11 +207,10 @@ export function HeroStage({ paused }: { paused: boolean }) {
   const visualRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const slideRefs = useRef<Array<HTMLDivElement | null>>([])
-  const photoRefs = useRef<Array<HTMLDivElement | null>>([])
-  const bandRefs = useRef<Array<HTMLDivElement | null>>([])
   const [index, setIndex] = useState(0)
   const [wipe, setWipe] = useState<Wipe | null>(null)
-  const [ring, setRing] = useState<Ring>({ x: 70, y: 70, s: 140 })
+  const [ring, setRing] = useState({ x: 70, y: 70, s: 140 })
+  const [clock, setClock] = useState(0)
   const indexRef = useRef(0)
   const wipeRef = useRef<Wipe | null>(null)
   const reduceRef = useRef(reduce)
@@ -120,7 +219,8 @@ export function HeroStage({ paused }: { paused: boolean }) {
 
   const begin = useCallback((to: number) => {
     const from = wipeRef.current ? wipeRef.current.to : indexRef.current
-    if (to === from) return
+    if (to === from || to < 0 || to >= SLIDES.length) return
+    setClock((value) => value + 1)
     if (reduceRef.current) {
       wipeRef.current = null
       indexRef.current = to
@@ -134,63 +234,90 @@ export function HeroStage({ paused }: { paused: boolean }) {
   }, [])
 
   useLayoutEffect(() => {
-    if (!wipe) return
-    const incoming = slideRefs.current[wipe.to]
-    const inPhoto = photoRefs.current[wipe.to]
-    const outPhoto = photoRefs.current[wipe.from]
-    const band = bandRefs.current[wipe.to]
-    slideRefs.current.forEach(clearSlideMotion)
-    photoRefs.current.forEach((node) => {
-      if (node) node.style.transform = ''
-    })
-    bandRefs.current.forEach((node) => {
-      if (node) node.style.opacity = '0'
-    })
-    const hidden = 'linear-gradient(to left, transparent 0%, transparent 0%)'
-    if (incoming) {
-      incoming.style.maskImage = hidden
-      incoming.style.setProperty('-webkit-mask-image', hidden)
+    const slides = slideRefs.current
+    if (!wipe) {
+      slides.forEach((slide) => clearCast(castOf(slide)))
+      return
     }
+
+    const outgoing = castOf(slides[wipe.from] ?? null)
+    const incoming = castOf(slides[wipe.to] ?? null)
+    slides.forEach((slide) => clearCast(castOf(slide)))
+    paint(outgoing.photo, 1)
+    paint(outgoing.atmo, 1)
+    fade(outgoing.title, 1)
+    fade(outgoing.dossier, 1)
+    paint(incoming.photo, 0)
+    paint(incoming.atmo, 0)
+    fade(incoming.title, 0)
+    fade(incoming.dossier, 0)
+
     const started = performance.now()
     let frame = 0
     const step = (now: number) => {
-      const raw = Math.min(1, (now - started) / WIPE_MS)
-      const p = easeInOutCubic(raw)
-      const solid = p * 135 - 35
-      const lead = p * 135
-      const mask = `linear-gradient(to left, #000 ${solid}%, transparent ${lead}%)`
-      if (incoming) {
-        incoming.style.maskImage = mask
-        incoming.style.setProperty('-webkit-mask-image', mask)
-      }
-      if (inPhoto) inPhoto.style.transform = `scale(${1.035 - p * 0.035}) translate3d(${(1 - p) * 0.8}%, 0, 0)`
-      if (outPhoto) outPhoto.style.transform = `scale(${1 + p * 0.02}) translate3d(${-p * 0.6}%, 0, 0)`
-      if (band) {
-        band.style.left = `${100 - (solid + lead) / 2}%`
-        band.style.opacity = raw > 0.04 && raw < 0.96 ? '1' : '0'
-      }
+      const raw = Math.min(1, (now - started) / TRANSITION_MS)
+      const travel = easeInOutCubic(raw)
+      const modelOut = segment(raw, 0, 0.26)
+      const modelIn = easeInOutCubic(segment(raw, 0.3, 0.94))
+      const atmoOut = easeInOutCubic(segment(raw, 0.18, 0.7))
+      const atmoIn = easeInOutCubic(segment(raw, 0.14, 0.66))
+      const copyOut = segment(raw, 0, 0.22)
+      const copyIn = segment(raw, 0.24, 0.58)
+
+      paint(outgoing.photo, modelOut >= 1 ? 0 : (1 - modelOut) ** 2)
+      paint(incoming.photo, modelIn)
+      paint(outgoing.atmo, 1 - atmoOut)
+      paint(incoming.atmo, atmoIn)
+      fade(outgoing.title, 1 - copyOut)
+      fade(outgoing.dossier, 1 - copyOut)
+      fade(incoming.title, copyIn)
+      fade(incoming.dossier, copyIn)
+
+      drift(outgoing.far, 2.6, travel, -1, 0.32)
+      drift(outgoing.mid, 6.4, travel, -1, 0.4)
+      drift(outgoing.accent, 10.8, travel, -1, 0.48)
+      drift(outgoing.drift, 14, modelOut, -1, 0.2)
+      if (outgoing.drift) outgoing.drift.style.setProperty('--ds', (1 + modelOut * 0.05).toFixed(4))
+
+      const arrive = 1 - travel
+      drift(incoming.far, 2.6, arrive, 1, 0.32)
+      drift(incoming.mid, 6.4, arrive, 1, 0.4)
+      drift(incoming.accent, 10.8, arrive, 1, 0.48)
+      drift(incoming.drift, 14, 1 - modelIn, 1, 0.18)
+      if (incoming.drift) incoming.drift.style.setProperty('--ds', (1 + (1 - modelIn) * 0.06).toFixed(4))
+
       if (raw < 1) {
         frame = requestAnimationFrame(step)
         return
       }
-      clearSlideMotion(incoming)
-      if (inPhoto) inPhoto.style.transform = ''
-      if (outPhoto) outPhoto.style.transform = ''
-      if (band) band.style.opacity = '0'
+
+      paint(outgoing.photo, 0)
+      fade(outgoing.title, 0)
+      fade(outgoing.dossier, 0)
+      paint(incoming.photo, 1)
+      paint(incoming.atmo, 1)
+      fade(incoming.title, 1)
+      fade(incoming.dossier, 1)
+      drift(incoming.far, 2.6, 0, 1, 0.32)
+      drift(incoming.mid, 6.4, 0, 1, 0.4)
+      drift(incoming.accent, 10.8, 0, 1, 0.48)
+      drift(incoming.drift, 14, 0, 1, 0.18)
+      if (incoming.drift) incoming.drift.style.setProperty('--ds', '1')
       indexRef.current = wipe.to
       wipeRef.current = null
       setIndex(wipe.to)
       setWipe(null)
     }
+
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
   }, [wipe])
 
   useEffect(() => {
-    if (reduce || wipe || paused) return
-    const timer = window.setTimeout(() => begin((indexRef.current + 1) % SLIDES.length), 5500)
+    if (paused) return
+    const timer = window.setTimeout(() => begin((indexRef.current + 1) % SLIDES.length), AUTO_MS)
     return () => window.clearTimeout(timer)
-  }, [begin, index, paused, reduce, wipe])
+  }, [begin, clock, paused])
 
   useEffect(() => {
     const visual = visualRef.current
@@ -203,14 +330,18 @@ export function HeroStage({ paused }: { paused: boolean }) {
       const low = visual.querySelector<HTMLElement>('[data-hero-mist="low"]')
       const high = visual.querySelector<HTMLElement>('[data-hero-mist="high"]')
       const rail = visual.querySelector<HTMLElement>('[data-hero-rail]')
+      visual.style.setProperty('--sy', `${y}px`)
       visual.querySelectorAll<HTMLElement>('[data-hero-far]').forEach((node) => {
-        node.style.transform = `translate3d(0, ${y * 0.14}px, 0)`
+        node.style.transform = `translate3d(0, ${y * 0.16}px, 0)`
       })
       visual.querySelectorAll<HTMLElement>('[data-hero-mid]').forEach((node) => {
-        node.style.transform = `translate3d(0, ${y * 0.26}px, 0)`
+        node.style.transform = `translate3d(0, ${y * 0.3}px, 0)`
+      })
+      visual.querySelectorAll<HTMLElement>('[data-hero-accent]').forEach((node) => {
+        node.style.transform = `translate3d(0, ${y * 0.46}px, 0)`
       })
       visual.querySelectorAll<HTMLElement>('[data-hero-photo]').forEach((node) => {
-        node.style.transform = `translate3d(0, ${y * 0.38}px, 0)`
+        node.style.transform = `translate3d(0, ${y * 0.4}px, 0)`
       })
       if (low) {
         const grow = 1 + Math.min(y / vh, 1) * 0.28
@@ -271,9 +402,10 @@ export function HeroStage({ paused }: { paused: boolean }) {
   const slide = SLIDES[shown] ?? SLIDES[0]
 
   return (
-    <div className="hero-visual" ref={visualRef}>
+    <div className="hero-visual" ref={visualRef} data-scene={slide.id} data-auto={AUTO_MS}>
       <div className="hero-stack" data-hero-stack>
         {SLIDES.map((item, slideIndex) => {
+          const sceneItem = SCENES[slideIndex] ?? SCENES[0]
           const live = wipe ? wipe.to === slideIndex : index === slideIndex
           const out = wipe?.from === slideIndex
           const className = ['slide', live ? 'is-live' : '', out ? 'is-out' : '', wipe && wipe.to === slideIndex ? 'is-wiping' : '']
@@ -288,18 +420,22 @@ export function HeroStage({ paused }: { paused: boolean }) {
               }}
               aria-hidden={!live}
             >
-              <HeroAtmosphere tone={TONES[slideIndex] ?? 'plum'} mark={`0${slideIndex + 1}`} />
+              <HeroAtmosphere tone={sceneItem.tone} mark={sceneItem.mark} variant={slideIndex} />
+              <aside className={`dossier dossier-${slideIndex}`}>
+                <p className="dossier-kicker">{sceneItem.note}</p>
+                <p className="dossier-city">{sceneItem.city}</p>
+                <p className="dossier-coords">{sceneItem.coords}</p>
+                <span className="dossier-rule" />
+                <p className="dossier-meta">{sceneItem.meta}</p>
+              </aside>
               <div className="slide-media">
                 <div className="photo-scroll" data-hero-photo>
                   <div className="photo-parallax">
-                    <div
-                      className="photo-ken"
-                      ref={(node) => {
-                        photoRefs.current[slideIndex] = node
-                      }}
-                    >
-                      <div className="photo-frame" data-shot={slideIndex + 1}>
-                        <img src={item.image} alt="" style={{ objectPosition: item.position }} />
+                    <div className="photo-drift" data-plane="photo">
+                      <div className="photo-ken" data-model>
+                        <div className="photo-frame" data-shot={slideIndex + 1}>
+                          <img src={item.image} alt="" style={{ objectPosition: item.position }} />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -307,15 +443,13 @@ export function HeroStage({ paused }: { paused: boolean }) {
                 <div className="slide-grade" />
               </div>
               <HeroTitle lines={item.lines} />
-              <div
-                className="wipe-band"
-                ref={(node) => {
-                  bandRefs.current[slideIndex] = node
-                }}
-              />
             </div>
           )
         })}
+      </div>
+
+      <div className="hero-brackets" data-hero-frame aria-hidden="true">
+        <span /><span /><span /><span />
       </div>
 
       <div className="mist-anchor" data-hero-mist="low">

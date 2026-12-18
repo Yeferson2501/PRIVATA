@@ -49,13 +49,19 @@ export function HomePage() {
 
   return (
     <>
-      <section
-        className="hero"
-        onPointerEnter={() => setPaused(true)}
-        onPointerLeave={() => setPaused(false)}
-      >
+      <section className="hero">
         <HeroStage paused={paused} />
-        <div className="search-slot">
+        <div
+          className="search-slot"
+          onPointerEnter={() => setPaused(true)}
+          onPointerLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={(event) => {
+            const next = event.relatedTarget
+            if (next instanceof Node && event.currentTarget.contains(next)) return
+            setPaused(false)
+          }}
+        >
           <SearchPill value={draft} onChange={setDraft} onSubmit={submit} />
         </div>
       </section>
