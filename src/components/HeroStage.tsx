@@ -7,6 +7,74 @@ const WIPE_MS = 560
 type Ring = { x: number; y: number; s: number }
 type Wipe = { from: number; to: number }
 
+const TONES = ['plum', 'peach', 'wine'] as const
+
+const SPARKS = [
+  { x: '16%', y: '26%', s: 7, c: 'rgba(255, 142, 114, 0.15)', d: '16s', delay: '-2s' },
+  { x: '74%', y: '14%', s: 12, c: 'rgba(227, 13, 114, 0.14)', d: '19s', delay: '-8s' },
+  { x: '86%', y: '38%', s: 6, c: 'rgba(255, 194, 168, 0.14)', d: '13s', delay: '-1s' },
+  { x: '28%', y: '62%', s: 9, c: 'rgba(255, 77, 147, 0.12)', d: '21s', delay: '-6s' },
+  { x: '54%', y: '20%', s: 5, c: 'rgba(255, 255, 255, 0.11)', d: '15s', delay: '-3s' },
+  { x: '92%', y: '66%', s: 8, c: 'rgba(255, 142, 114, 0.13)', d: '17s', delay: '-11s' },
+  { x: '8%', y: '46%', s: 6, c: 'rgba(227, 13, 114, 0.11)', d: '18s', delay: '-5s' },
+  { x: '42%', y: '72%', s: 10, c: 'rgba(255, 142, 114, 0.12)', d: '22s', delay: '-9s' },
+  { x: '64%', y: '48%', s: 5, c: 'rgba(255, 194, 168, 0.12)', d: '14s', delay: '-7s' },
+]
+
+function HeroAtmosphere({ tone, mark }: { tone: (typeof TONES)[number]; mark: string }) {
+  return (
+    <>
+      <div className={`plane-scroll plane-far tone-${tone}`} data-hero-far aria-hidden="true">
+        <div className="plane-shift plane-shift-far">
+          <div className="plane-art">
+            <div className="glow glow-a" />
+            <div className="glow glow-b" />
+            <div className="glow glow-c" />
+            <div className="velvet" />
+            <div className="horizon">
+              <span /><span /><span /><span /><span /><span /><span />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="plane-scroll plane-mid" data-hero-mid aria-hidden="true">
+        <div className="plane-shift plane-shift-mid">
+          <div className="plane-art">
+            <div className="editorial-grid" />
+            <svg className="orbits" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+              <circle cx="250" cy="430" r="210" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="1.15" />
+              <circle cx="860" cy="360" r="270" fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="1.2" />
+              <circle cx="860" cy="360" r="390" fill="none" stroke="rgba(255,77,147,0.28)" strokeWidth="1.05" />
+              <path d="M60 150 H420" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <path d="M760 640 H1160" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <path d="M150 90 V520" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+              <path d="M1040 180 V700" stroke="rgba(255,77,147,0.22)" strokeWidth="1" />
+            </svg>
+            <div className="sparks">
+              {SPARKS.map((spark) => (
+                <span
+                  key={`${spark.x}-${spark.y}`}
+                  className="spark"
+                  style={{
+                    left: spark.x,
+                    top: spark.y,
+                    width: spark.s,
+                    height: spark.s,
+                    background: `radial-gradient(circle, ${spark.c}, transparent 72%)`,
+                    animationDuration: spark.d,
+                    animationDelay: spark.delay,
+                  }}
+                />
+              ))}
+            </div>
+            <span className="hero-mark">{mark}</span>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
 function clearSlideMotion(node: HTMLElement | null) {
   if (!node) return
   node.style.maskImage = ''
@@ -132,11 +200,18 @@ export function HeroStage({ paused }: { paused: boolean }) {
       frame = 0
       const y = window.scrollY
       const vh = window.innerHeight || 1
-      const stack = visual.querySelector<HTMLElement>('[data-hero-stack]')
       const low = visual.querySelector<HTMLElement>('[data-hero-mist="low"]')
       const high = visual.querySelector<HTMLElement>('[data-hero-mist="high"]')
       const rail = visual.querySelector<HTMLElement>('[data-hero-rail]')
-      if (stack) stack.style.transform = `translate3d(0, ${y * 0.42}px, 0)`
+      visual.querySelectorAll<HTMLElement>('[data-hero-far]').forEach((node) => {
+        node.style.transform = `translate3d(0, ${y * 0.14}px, 0)`
+      })
+      visual.querySelectorAll<HTMLElement>('[data-hero-mid]').forEach((node) => {
+        node.style.transform = `translate3d(0, ${y * 0.26}px, 0)`
+      })
+      visual.querySelectorAll<HTMLElement>('[data-hero-photo]').forEach((node) => {
+        node.style.transform = `translate3d(0, ${y * 0.38}px, 0)`
+      })
       if (low) {
         const grow = 1 + Math.min(y / vh, 1) * 0.28
         low.style.transform = `translate3d(0, ${-y * 0.38}px, 0) scale(${grow})`
@@ -164,8 +239,8 @@ export function HeroStage({ paused }: { paused: boolean }) {
       const rect = visual.getBoundingClientRect()
       const x = (event.clientX - rect.left) / rect.width - 0.5
       const y = (event.clientY - rect.top) / rect.height - 0.5
-      visual.style.setProperty('--px', `${x * 16}px`)
-      visual.style.setProperty('--py', `${y * 10}px`)
+      visual.style.setProperty('--mx', x.toFixed(4))
+      visual.style.setProperty('--my', y.toFixed(4))
     }
     visual.addEventListener('pointermove', onMove)
     return () => visual.removeEventListener('pointermove', onMove)
@@ -213,15 +288,20 @@ export function HeroStage({ paused }: { paused: boolean }) {
               }}
               aria-hidden={!live}
             >
+              <HeroAtmosphere tone={TONES[slideIndex] ?? 'plum'} mark={`0${slideIndex + 1}`} />
               <div className="slide-media">
-                <div className="photo-parallax">
-                  <div
-                    className="photo-ken"
-                    ref={(node) => {
-                      photoRefs.current[slideIndex] = node
-                    }}
-                  >
-                    <img src={item.image} alt="" style={{ objectPosition: item.position }} />
+                <div className="photo-scroll" data-hero-photo>
+                  <div className="photo-parallax">
+                    <div
+                      className="photo-ken"
+                      ref={(node) => {
+                        photoRefs.current[slideIndex] = node
+                      }}
+                    >
+                      <div className="photo-frame" data-shot={slideIndex + 1}>
+                        <img src={item.image} alt="" style={{ objectPosition: item.position }} />
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div className="slide-grade" />
