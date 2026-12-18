@@ -5,6 +5,7 @@ export type Cover = { src: string; position: string }
 export type Slide = {
   id: string
   image: string
+  thumb: string
   position: string
   lines: [string, string]
   kicker: string
@@ -14,24 +15,27 @@ export type Slide = {
 export const SLIDES: Slide[] = [
   {
     id: 'bienvenida',
-    image: asset('hero.jpg'),
-    position: '62% 18%',
+    image: asset('hero/slide-1.webp'),
+    thumb: asset('hero/thumb-1.webp'),
+    position: '50% 50%',
     lines: ['Bienvenido a', 'Privata'],
     kicker: 'Descubre PRIVATA',
     caption: 'Explora anuncios de compañía discretos en las principales ciudades de Colombia.',
   },
   {
     id: 'compania',
-    image: asset('editorial/andes.jpg'),
-    position: '50% 46%',
+    image: asset('hero/slide-2.webp'),
+    thumb: asset('hero/thumb-2.webp'),
+    position: '50% 50%',
     lines: ['Encuentra tu', 'compañía'],
     kicker: 'Perfiles destacados',
     caption: 'Filtra por ciudad, categoría y disponibilidad en un entorno privado para mayores de 18 años.',
   },
   {
     id: 'colombia',
-    image: asset('editorial/caribe.jpg'),
-    position: '50% 42%',
+    image: asset('hero/slide-3.webp'),
+    thumb: asset('hero/thumb-3.webp'),
+    position: '50% 50%',
     lines: ['Noches en', 'Colombia'],
     kicker: 'Publica con discreción',
     caption: 'Crea y gestiona tu anuncio en minutos, con la ficha y las tarifas bajo tu control.',
