@@ -1,7 +1,7 @@
 {
   "name": "privata",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,10 +12,8 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@fontsource/archivo": "^5.3.1",
-    "@fontsource/dancing-script": "^5.3.1",
-    "@fontsource/inter-tight": "^5.3.1",
-    "@fontsource/pacifico": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"

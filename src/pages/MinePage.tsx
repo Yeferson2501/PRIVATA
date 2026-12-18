@@ -11,17 +11,19 @@ export function MinePage() {
   return (
     <div className="page">
       <div className="wrap">
-        <h1>Tus anuncios</h1>
-        <p className="lead">Solo aparecen en este navegador. Puedes abrirlos o eliminarlos.</p>
+        <header className="page-head">
+          <h1>Tus anuncios</h1>
+          <p className="lead">Solo aparecen en este navegador. Puedes abrirlos, editarlos o eliminarlos.</p>
+        </header>
         {userAds.length === 0 ? (
           <div className="empty">
             <p>Todavía no publicas anuncios en este navegador.</p>
             <Link className="btn btn-primary" to="/publicar">
-              Publica tu anuncio
+              Publicar anuncio
             </Link>
           </div>
         ) : (
-          <div className="stack">
+          <div className="ad-grid">
             {userAds.map((ad) => (
               <div key={ad.id} className="mine-item">
                 <AdCard ad={ad} />

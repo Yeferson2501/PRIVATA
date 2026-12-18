@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0] - 2026-12-18
+
+Experiencia visual cinematográfica, con la identidad nocturna y el kit de marca Variante B.
+
+- Hero de tres escenas con transición en barrido, bruma, riel de miniaturas y búsqueda flotante conectada al catálogo.
+- Tipografía Editorial Nocturno: Cormorant Garamond y Plus Jakarta Sans. Paleta `#0A0608`, `#170E13`, `#FF4D93`, `#E30D72`.
+- Tarjetas editoriales con favoritos en este navegador, vuelo de la foto hacia la ficha y edición de anuncios propios.
+- Favicons y logos oficiales en `public/brand/`. El despliegue de GitHub Pages no cambia.
+
 ## [0.1.0] - 2026-12-18
 
 Primera versión de PRIVATA, lista para GitHub Pages desde la rama `desarrollo`.

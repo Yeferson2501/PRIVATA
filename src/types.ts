@@ -84,4 +84,5 @@ export type Filters = {
   min: number | null
   max: number | null
   sort: SortId
+  today: boolean
 }

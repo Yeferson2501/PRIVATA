@@ -1,14 +1,21 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AdDetail } from '../components/AdDetail'
 import { useAds } from '../context/AdsContext'
+import { useFlight } from '../context/Flight'
 import { useTitle } from '../lib/title'
+import { useEffect } from 'react'
 
 export function DetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { ads, remove } = useAds()
+  const { flight, clear } = useFlight()
   const ad = ads.find((item) => item.id === id)
   useTitle(ad?.name ?? 'Anuncio no encontrado')
+
+  useEffect(() => {
+    if (!ad && flight) clear()
+  }, [ad, clear, flight])
 
   if (!ad) {
     return (
@@ -24,21 +31,25 @@ export function DetailPage() {
     )
   }
 
+  const related = [
+    ...ads.filter((item) => item.id !== ad.id && (item.city === ad.city || item.category === ad.category)),
+    ...ads.filter((item) => item.id !== ad.id && item.city !== ad.city && item.category !== ad.category),
+  ].slice(0, 4)
+
   return (
-    <div className="page">
-      <div className="wrap">
-        <AdDetail
-          ad={ad}
-          onDelete={
-            ad.owner
-              ? () => {
-                  remove(ad.id)
-                  navigate('/mis-anuncios')
-                }
-              : undefined
-          }
-        />
-      </div>
+    <div className="detail-page">
+      <AdDetail
+        ad={ad}
+        related={related}
+        onDelete={
+          ad.owner
+            ? () => {
+                remove(ad.id)
+                navigate('/mis-anuncios')
+              }
+            : undefined
+        }
+      />
     </div>
   )
 }
