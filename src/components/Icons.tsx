@@ -1,0 +1,60 @@
+import type { ReactNode } from 'react'
+
+type Name = 'search' | 'chevron' | 'star' | 'close' | 'plus' | 'trash' | 'pin' | 'clock' | 'home' | 'user'
+
+const PATHS: Record<Name, ReactNode> = {
+  search: <path d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm9.5 1.5-4.8-4.8" />,
+  chevron: <path d="m9 6 6 6-6 6" />,
+  star: <path d="m12 3.2 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.6 7.2 18.1l.9-5.4L4.2 8.9l5.4-.8L12 3.2Z" fill="currentColor" stroke="none" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  trash: (
+    <>
+      <path d="M4 7h16" />
+      <path d="M9 7V5h6v2" />
+      <path d="m7 7 1 13h8l1-13" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" />
+      <circle cx="12" cy="10" r="2.1" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v5l3 2" />
+    </>
+  ),
+  home: (
+    <>
+      <path d="m4 11 8-7 8 7" />
+      <path d="M6 10.5V20h12v-9.5" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="9" r="3.1" />
+      <path d="M5.6 19.2c1.3-2.8 3.4-4.2 6.4-4.2s5.1 1.4 6.4 4.2" />
+    </>
+  ),
+}
+
+export function Icon({ name, size = 20 }: { name: Name; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {PATHS[name]}
+    </svg>
+  )
+}
