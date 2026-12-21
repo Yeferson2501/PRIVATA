@@ -41,12 +41,19 @@ export const SORTS = [
   { id: 'calificacion', label: 'Mejor calificación' },
 ] as const
 
+export const PLANS = [
+  { id: 'diamante', label: 'Diamante', kicker: 'Mejor plan' },
+  { id: 'oro', label: 'Oro', kicker: 'Segundo plan' },
+  { id: 'plata', label: 'Plata', kicker: 'Gratuito' },
+] as const
+
 export type CategoryId = (typeof CATEGORIES)[number]['id']
 export type City = (typeof CITIES)[number]
 export type ModalityId = (typeof MODALITIES)[number]['id']
 export type UnitId = (typeof UNITS)[number]['id']
 export type ContactKind = (typeof CONTACT_KINDS)[number]['id']
 export type SortId = (typeof SORTS)[number]['id']
+export type PlanId = (typeof PLANS)[number]['id']
 
 export type Review = {
   author: string
@@ -71,6 +78,7 @@ export type Ad = {
   review?: Review
   contact: string
   contactKind: ContactKind
+  plan: PlanId
   demo: boolean
   owner: boolean
   createdAt: number
@@ -81,6 +89,7 @@ export type Filters = {
   category: string
   city: string
   modality: string
+  plan: string
   min: number | null
   max: number | null
   sort: SortId

@@ -1,5 +1,5 @@
 import type { Ad, Filters, SortId } from '../types'
-import { categoryLabel, isCategory, isCity, isModality } from './format'
+import { categoryLabel, isCategory, isCity, isModality, isPlan, planLabel, planOf } from './format'
 
 const SORTS = new Set<SortId>(['recientes', 'precio-asc', 'precio-desc', 'calificacion'])
 
@@ -16,11 +16,13 @@ export function parseFilters(params: URLSearchParams): Filters {
   const category = params.get('categoria') ?? ''
   const city = params.get('ciudad') ?? ''
   const modality = params.get('modalidad') ?? ''
+  const plan = params.get('plan') ?? ''
   return {
     q: params.get('q') ?? '',
     category: isCategory(category) ? category : '',
     city: isCity(city) ? city : '',
     modality: isModality(modality) ? modality : '',
+    plan: isPlan(plan) ? plan : '',
     min: parseMoney(params.get('min')),
     max: parseMoney(params.get('max')),
     sort: SORTS.has(sort as SortId) ? (sort as SortId) : 'recientes',
@@ -34,6 +36,7 @@ export function filtersToParams(filters: Filters) {
   if (filters.category) params.set('categoria', filters.category)
   if (filters.city) params.set('ciudad', filters.city)
   if (filters.modality) params.set('modalidad', filters.modality)
+  if (filters.plan) params.set('plan', filters.plan)
   if (filters.min != null) params.set('min', String(filters.min))
   if (filters.max != null) params.set('max', String(filters.max))
   if (filters.sort !== 'recientes') params.set('orden', filters.sort)
@@ -51,6 +54,7 @@ export function hasActiveFilters(filters: Filters) {
       filters.category ||
       filters.city ||
       filters.modality ||
+      filters.plan ||
       filters.min != null ||
       filters.max != null ||
       filters.sort !== 'recientes' ||
@@ -97,12 +101,15 @@ export function applyFilters(ads: Ad[], filters: Filters) {
     if (filters.category && ad.category !== filters.category) return false
     if (filters.city && ad.city !== filters.city) return false
     if (filters.modality && ad.modality !== filters.modality) return false
+    if (filters.plan && planOf(ad) !== filters.plan) return false
     if (min != null && ad.price < min) return false
     if (max != null && ad.price > max) return false
     if (filters.today && !availableToday(ad.availability)) return false
     if (!query) return true
     const haystack = normalize(
-      [ad.name, ad.title, ad.description, ad.city, ad.coverage, categoryLabel(ad.category)].join(' '),
+      [ad.name, ad.title, ad.description, ad.city, ad.coverage, categoryLabel(ad.category), planLabel(planOf(ad))].join(
+        ' ',
+      ),
     )
     return haystack.includes(query)
   })

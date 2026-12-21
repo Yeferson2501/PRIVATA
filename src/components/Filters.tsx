@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CATEGORIES, CITIES, MODALITIES, SORTS, type Filters as FilterState } from '../types'
+import { CATEGORIES, CITIES, MODALITIES, PLANS, SORTS, type Filters as FilterState } from '../types'
 import { countLabel } from '../lib/format'
 
 export function Filters({
@@ -61,6 +61,30 @@ export function Filters({
               onClick={() => onChange({ category: category.id })}
             >
               {category.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="field">
+        <span id="plan-label">Plan</span>
+        <div className="chips" role="group" aria-labelledby="plan-label">
+          <button
+            type="button"
+            className={filters.plan ? 'chip' : 'chip active'}
+            aria-pressed={!filters.plan}
+            onClick={() => onChange({ plan: '' })}
+          >
+            Todos
+          </button>
+          {PLANS.map((plan) => (
+            <button
+              key={plan.id}
+              type="button"
+              className={filters.plan === plan.id ? 'chip active' : 'chip'}
+              aria-pressed={filters.plan === plan.id}
+              onClick={() => onChange({ plan: plan.id })}
+            >
+              {plan.label}
             </button>
           ))}
         </div>

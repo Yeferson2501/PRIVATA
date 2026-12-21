@@ -5,23 +5,29 @@ import { useFlight } from '../context/Flight'
 import { categoryLabel, cop, ratingText } from '../lib/format'
 import { ageFor, coverFor } from '../lib/media'
 import { useReducedMotion } from '../lib/motion'
-import type { Ad } from '../types'
+import type { Ad, PlanId } from '../types'
 import { Icon } from './Icons'
 
-function Stars({ value }: { value: number }) {
+function Stars({ value, size }: { value: number; size: number }) {
   const fill = Math.round(value)
   return (
     <span className="stars" aria-label={`${ratingText(value)} de 5`}>
       {Array.from({ length: 5 }, (_, index) => (
         <span key={index} className={index < fill ? 'star is-on' : 'star'}>
-          <Icon name="star" size={13} filled={index < fill} />
+          <Icon name="star" size={size} filled={index < fill} />
         </span>
       ))}
     </span>
   )
 }
 
-export function AdCard({ ad }: { ad: Ad }) {
+const DENSITY: Record<PlanId, { star: number; pin: number; heart: number }> = {
+  diamante: { star: 13, pin: 14, heart: 16 },
+  oro: { star: 11, pin: 12, heart: 14 },
+  plata: { star: 10, pin: 11, heart: 13 },
+}
+
+export function AdCard({ ad, density }: { ad: Ad; density?: PlanId }) {
   const navigate = useNavigate()
   const { start } = useFlight()
   const favorites = useFavorites()
@@ -33,9 +39,17 @@ export function AdCard({ ad }: { ad: Ad }) {
   const [pop, setPop] = useState(false)
   const cover = coverFor(ad)
   const age = ageFor(ad.id)
+  const scale = DENSITY[density ?? 'diamante']
+  const compact = density === 'plata' || density === 'oro'
   const tag = ad.demo
-    ? `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)} · Demo`
-    : `${categoryLabel(ad.category)} · Tu anuncio`
+    ? density === 'plata'
+      ? `${age ? `${age} años` : '21+'} · Demo`
+      : density === 'oro'
+        ? `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)}`
+        : `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)} · Demo`
+    : compact
+      ? 'Tu anuncio'
+      : `${categoryLabel(ad.category)} · Tu anuncio`
 
   useEffect(() => {
     if (reduce) {
@@ -67,7 +81,9 @@ export function AdCard({ ad }: { ad: Ad }) {
     navigate(`/anuncio/${ad.id}`)
   }
 
-  const className = ['portrait', shown ? 'is-in' : '', settled ? 'is-settled' : ''].filter(Boolean).join(' ')
+  const className = ['portrait', density ? `portrait-${density}` : '', shown ? 'is-in' : '', settled ? 'is-settled' : '']
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <article
@@ -84,11 +100,11 @@ export function AdCard({ ad }: { ad: Ad }) {
         <span className="portrait-copy">
           <span className="portrait-name">{ad.name}</span>
           <span className="portrait-city">
-            <Icon name="pin" size={14} />
+            <Icon name="pin" size={scale.pin} />
             {ad.city}
           </span>
           <span className="portrait-tag">{tag}</span>
-          {ad.reviewCount > 0 ? <Stars value={ad.rating} /> : <span className="portrait-tag">Sin reseñas</span>}
+          {ad.reviewCount > 0 ? <Stars value={ad.rating} size={scale.star} /> : <span className="portrait-tag">Sin reseñas</span>}
         </span>
       </Link>
       <button
@@ -104,18 +120,18 @@ export function AdCard({ ad }: { ad: Ad }) {
           if (event.animationName === 'heart-pop') setPop(false)
         }}
       >
-        <Icon name="heart" size={16} filled={saved} />
+        <Icon name="heart" size={scale.heart} filled={saved} />
       </button>
     </article>
   )
 }
 
-export function AdGrid({ ads }: { ads: Ad[] }) {
+export function AdGrid({ ads, density }: { ads: Ad[]; density?: PlanId }) {
   if (ads.length === 0) return null
   return (
-    <div className="ad-grid">
+    <div className={density ? `ad-grid ad-grid-${density}` : 'ad-grid'}>
       {ads.map((ad) => (
-        <AdCard key={ad.id} ad={ad} />
+        <AdCard key={ad.id} ad={ad} density={density} />
       ))}
     </div>
   )

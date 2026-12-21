@@ -2,19 +2,21 @@ import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AdDetail } from '../components/AdDetail'
 import { useAds } from '../context/AdsContext'
-import { categoryLabel, contactError, cop, digitsOnly, modalityLabel, unitLabel } from '../lib/format'
+import { categoryLabel, contactError, cop, digitsOnly, isPlan, modalityLabel, planLabel, unitLabel } from '../lib/format'
 import { useTitle } from '../lib/title'
 import {
   CATEGORIES,
   CITIES,
   CONTACT_KINDS,
   MODALITIES,
+  PLANS,
   UNITS,
   type Ad,
   type CategoryId,
   type City,
   type ContactKind,
   type ModalityId,
+  type PlanId,
   type UnitId,
 } from '../types'
 
@@ -31,6 +33,7 @@ type Draft = {
   description: string
   contact: string
   contactKind: ContactKind
+  plan: PlanId
 }
 
 const EMPTY: Draft = {
@@ -46,9 +49,10 @@ const EMPTY: Draft = {
   description: '',
   contact: '',
   contactKind: 'whatsapp',
+  plan: 'plata',
 }
 
-const ORDER = ['name', 'title', 'category', 'city', 'modality', 'price', 'coverage', 'availability', 'description', 'contact']
+const ORDER = ['name', 'title', 'category', 'city', 'modality', 'plan', 'price', 'coverage', 'availability', 'description', 'contact']
 
 function validate(draft: Draft) {
   const errors: Record<string, string> = {}
@@ -57,6 +61,7 @@ function validate(draft: Draft) {
   if (!draft.category) errors.category = 'Elige una categoría.'
   if (!draft.city) errors.city = 'Elige una ciudad.'
   if (!draft.modality) errors.modality = 'Elige una modalidad.'
+  if (!isPlan(draft.plan)) errors.plan = 'Elige un plan.'
   const price = Number(digitsOnly(draft.price))
   if (!draft.price || price < 50000 || price > 5000000) {
     errors.price = 'Escribe una tarifa entre 50.000 y 5.000.000, solo con números.'
@@ -83,6 +88,7 @@ function fromAd(ad: Ad): Draft {
     description: ad.description,
     contact: ad.contact,
     contactKind: ad.contactKind,
+    plan: isPlan(ad.plan) ? ad.plan : 'plata',
   }
 }
 
@@ -103,6 +109,7 @@ function toAd(draft: Draft, id: string, createdAt: number): Ad {
     reviewCount: 0,
     contact: draft.contact.trim(),
     contactKind: draft.contactKind,
+    plan: isPlan(draft.plan) ? draft.plan : 'plata',
     demo: false,
     owner: true,
     createdAt,
@@ -214,6 +221,13 @@ function PublishForm({ editId }: { editId: string }) {
                   ))}
                 </select>
               </Field>
+              <Field id="plan" label="Plan" error={errors.plan}>
+                <select id="plan" value={draft.plan} aria-invalid={Boolean(errors.plan)} onChange={(event) => update('plan', event.target.value as PlanId)}>
+                  {PLANS.map((item) => (
+                    <option key={item.id} value={item.id}>{item.label} · {item.kicker}</option>
+                  ))}
+                </select>
+              </Field>
               <div className="pair">
                 <Field id="price" label="Tarifa (COP)" error={errors.price}>
                   <input id="price" inputMode="numeric" maxLength={7} placeholder="380000" value={draft.price} aria-invalid={Boolean(errors.price)} onChange={(event) => update('price', digitsOnly(event.target.value))} />
@@ -260,7 +274,7 @@ function PublishForm({ editId }: { editId: string }) {
               <p>{draft.title.trim() || 'Título del anuncio'}</p>
               <p className="meta">
                 {(draft.category && categoryLabel(draft.category)) || 'Categoría'} · {draft.city || 'Ciudad'} ·{' '}
-                {(draft.modality && modalityLabel(draft.modality)) || 'Modalidad'}
+                {(draft.modality && modalityLabel(draft.modality)) || 'Modalidad'} · {planLabel(draft.plan)}
               </p>
               <p className="example-price">
                 {priceNumber ? cop(priceNumber) : '$ —'} <span>/ {unitLabel(draft.unit)}</span>

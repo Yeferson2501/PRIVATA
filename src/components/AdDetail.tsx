@@ -8,6 +8,8 @@ import {
   contactLabel,
   cop,
   modalityLabel,
+  planLabel,
+  planOf,
   ratingText,
   unitLabel,
 } from '../lib/format'
@@ -49,6 +51,7 @@ export function AdDetail({
     ['Categoría', categoryLabel(ad.category)],
     ['Ciudad', ad.city],
     ['Modalidad', modalityLabel(ad.modality)],
+    ['Plan', planLabel(planOf(ad))],
     ['Cobertura', ad.coverage],
     ['Disponibilidad', ad.availability],
     ['Calificación', ad.reviewCount > 0 ? `${ratingText(ad.rating)} · ${ad.reviewCount}` : 'Sin reseñas'],
@@ -83,7 +86,7 @@ export function AdDetail({
             <h1 className="detail-name">{ad.name}</h1>
             <p className="detail-offer">{ad.title}</p>
             <p className="meta">
-              {categoryLabel(ad.category)} · {ad.city} · {modalityLabel(ad.modality)}
+              {categoryLabel(ad.category)} · {ad.city} · {modalityLabel(ad.modality)} · {planLabel(planOf(ad))}
             </p>
             <div className="prose">
               {ad.description.split('\n').map((paragraph, index) => (

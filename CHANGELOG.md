@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- El inicio muestra tres secciones de anuncios por plan: Diamante, Oro y Plata, con tarjetas y columnas según la jerarquía.
+- El catálogo, Explorar y Publicar reconocen el plan. Los anuncios antiguos sin plan quedan en Plata.
+
 ## [0.2.0] - 2026-12-18
 
 Experiencia visual cinematográfica, con la identidad nocturna y el kit de marca Variante B.
