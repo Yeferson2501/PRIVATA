@@ -3,12 +3,14 @@ import {
   CITIES,
   CONTACT_KINDS,
   MODALITIES,
+  PLANS,
   UNITS,
   type Ad,
   type CategoryId,
   type City,
   type ContactKind,
   type ModalityId,
+  type PlanId,
   type UnitId,
 } from '../types'
 
@@ -52,6 +54,14 @@ export function contactLabel(id: string) {
   return CONTACT_KINDS.find((item) => item.id === id)?.label ?? id
 }
 
+export function planLabel(id: string) {
+  return PLANS.find((item) => item.id === id)?.label ?? id
+}
+
+export function planKicker(id: string) {
+  return PLANS.find((item) => item.id === id)?.kicker ?? ''
+}
+
 export function isCategory(id: string): id is CategoryId {
   return CATEGORIES.some((item) => item.id === id)
 }
@@ -70,6 +80,15 @@ export function isUnit(id: string): id is UnitId {
 
 export function isContactKind(id: string): id is ContactKind {
   return CONTACT_KINDS.some((item) => item.id === id)
+}
+
+export function isPlan(id: string): id is PlanId {
+  return PLANS.some((item) => item.id === id)
+}
+
+/** Anuncios antiguos sin plan quedan en Plata, el plan gratuito. */
+export function planOf(ad: { plan?: string | null }): PlanId {
+  return ad.plan && isPlan(ad.plan) ? ad.plan : 'plata'
 }
 
 export function digitsOnly(value: string) {

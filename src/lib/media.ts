@@ -55,6 +55,9 @@ const AGES: Record<string, number> = {
   'demo-daniela': 22,
   'demo-lucia': 26,
   'demo-isabella': 31,
+  'demo-valeria': 25,
+  'demo-natalia': 23,
+  'demo-juliana': 28,
 }
 
 const COVERS: Record<string, Cover> = {
@@ -70,6 +73,9 @@ const COVERS: Record<string, Cover> = {
   'demo-daniela': { src: asset('editorial/andina.jpg'), position: '50% 46%' },
   'demo-lucia': { src: asset('editorial/costa.jpg'), position: '78% 28%' },
   'demo-isabella': { src: asset('editorial/cali.jpg'), position: '24% 72%' },
+  'demo-valeria': { src: asset('editorial/cali.jpg'), position: '70% 36%' },
+  'demo-natalia': { src: asset('editorial/andes.jpg'), position: '68% 40%' },
+  'demo-juliana': { src: asset('editorial/salon.jpg'), position: '62% 30%' },
 }
 
 const BY_CITY: Record<string, Cover> = {

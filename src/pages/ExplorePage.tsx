@@ -3,6 +3,7 @@ import { AdGrid } from '../components/AdCard'
 import { Filters } from '../components/Filters'
 import { useAds } from '../context/AdsContext'
 import { applyFilters, filtersToParams, hasActiveFilters, parseFilters, priceInvalid } from '../lib/filter'
+import { isPlan } from '../lib/format'
 import { useTitle } from '../lib/title'
 import type { Filters as FilterState } from '../types'
 
@@ -24,7 +25,7 @@ export function ExplorePage() {
       <div className="wrap">
         <header className="page-head">
           <h1>Explorar</h1>
-          <p className="lead">Filtra por palabra, categoría, ciudad, modalidad, tarifa y si está disponible hoy.</p>
+          <p className="lead">Filtra por palabra, plan, categoría, ciudad, modalidad, tarifa y si está disponible hoy.</p>
         </header>
         <Filters
           filters={filters}
@@ -40,7 +41,7 @@ export function ExplorePage() {
             <p className="meta">Prueba con otra palabra o limpia los filtros.</p>
           </div>
         ) : (
-          <AdGrid ads={results} />
+          <AdGrid ads={results} density={isPlan(filters.plan) ? filters.plan : undefined} />
         )}
       </div>
     </div>

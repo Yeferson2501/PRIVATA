@@ -1,5 +1,5 @@
 import type { Ad } from '../types'
-import { isCategory, isCity, isContactKind, isModality, isUnit } from './format'
+import { isCategory, isCity, isContactKind, isModality, isPlan, isUnit } from './format'
 
 const ADS_KEY = 'privata.user-ads.v1'
 const AGE_KEY = 'privata.adult.v1'
@@ -16,6 +16,7 @@ function sanitize(value: unknown): Ad | null {
   const modality = text(item.modality, 32)
   const unit = text(item.unit, 16)
   const contactKind = text(item.contactKind, 16)
+  const plan = text(item.plan, 16)
   const price = typeof item.price === 'number' ? item.price : Number.NaN
   const createdAt = typeof item.createdAt === 'number' ? item.createdAt : Number.NaN
   if (!isCategory(category) || !isCity(city) || !isModality(modality) || !isUnit(unit)) return null
@@ -41,6 +42,7 @@ function sanitize(value: unknown): Ad | null {
     reviewCount: 0,
     contact,
     contactKind,
+    plan: isPlan(plan) ? plan : 'plata',
     demo: false,
     owner: true,
     createdAt,
