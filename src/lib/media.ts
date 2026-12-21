@@ -58,6 +58,21 @@ const AGES: Record<string, number> = {
   'demo-valeria': 25,
   'demo-natalia': 23,
   'demo-juliana': 28,
+  'demo-carolina': 25,
+  'demo-manuela': 28,
+  'demo-andrea': 24,
+  'demo-gabriela': 30,
+  'demo-catalina': 23,
+  'demo-alejandra': 26,
+  'demo-fernanda': 27,
+  'demo-lorena': 22,
+  'demo-ximena': 29,
+  'demo-tatiana': 24,
+  'demo-vanessa': 25,
+  'demo-melissa': 23,
+  'demo-adriana': 28,
+  'demo-nicole': 26,
+  'demo-estefania': 27,
 }
 
 const COVERS: Record<string, Cover> = {
@@ -76,6 +91,21 @@ const COVERS: Record<string, Cover> = {
   'demo-valeria': { src: asset('editorial/cali.jpg'), position: '70% 36%' },
   'demo-natalia': { src: asset('editorial/andes.jpg'), position: '68% 40%' },
   'demo-juliana': { src: asset('editorial/salon.jpg'), position: '62% 30%' },
+  'demo-carolina': { src: asset('editorial/hotel.jpg'), position: '42% 36%' },
+  'demo-manuela': { src: asset('editorial/poblado.jpg'), position: '48% 40%' },
+  'demo-andrea': { src: asset('editorial/cali.jpg'), position: '38% 44%' },
+  'demo-gabriela': { src: asset('editorial/caribe.jpg'), position: '70% 42%' },
+  'demo-catalina': { src: asset('editorial/andes.jpg'), position: '44% 38%' },
+  'demo-alejandra': { src: asset('editorial/salon.jpg'), position: '36% 34%' },
+  'demo-fernanda': { src: asset('editorial/costa.jpg'), position: '58% 36%' },
+  'demo-lorena': { src: asset('editorial/andina.jpg'), position: '42% 40%' },
+  'demo-ximena': { src: asset('editorial/cali.jpg'), position: '62% 48%' },
+  'demo-tatiana': { src: asset('editorial/andes.jpg'), position: '72% 34%' },
+  'demo-vanessa': { src: asset('editorial/poblado.jpg'), position: '56% 32%' },
+  'demo-melissa': { src: asset('editorial/cali.jpg'), position: '46% 58%' },
+  'demo-adriana': { src: asset('editorial/costa.jpg'), position: '28% 44%' },
+  'demo-nicole': { src: asset('editorial/caribe.jpg'), position: '34% 52%' },
+  'demo-estefania': { src: asset('editorial/andina.jpg'), position: '64% 38%' },
 }
 
 const BY_CITY: Record<string, Cover> = {
