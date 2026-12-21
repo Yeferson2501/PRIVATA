@@ -1022,11 +1022,16 @@ html { scrollbar-color: #4a3038 var(--bg); }
   padding: 8px 16px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
+  background: transparent;
   color: var(--text);
   font-weight: 600;
   text-decoration: none;
 }
 .pill-link:hover { background: var(--surface-elevated); }
+.plan-grid { min-width: 0; }
+.plan-grid.is-expanded .ad-grid > .portrait.is-in {
+  animation-duration: 0.56s;
+}
 .note { max-width: 68ch; margin-top: 18px; color: var(--muted); }
 .city-row { padding-bottom: 48px; }
 .city-row ul { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 16px; list-style: none; }

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- En el inicio, `Ver todos` de Diamante, Oro y Plata despliega más tarjetas de esa sección en la misma página y pasa a `Ver menos`. El botón general junto a `Anuncios por plan` abre o cierra las tres secciones a la vez.
+- El catálogo de demostración incluye al menos dos filas completas por plan: 8 anuncios en Diamante, 10 en Oro y 12 en Plata.
 - El inicio muestra tres secciones de anuncios por plan: Diamante, Oro y Plata, con tarjetas y columnas según la jerarquía.
 - El catálogo, Explorar y Publicar reconocen el plan. Los anuncios antiguos sin plan quedan en Plata.
 
