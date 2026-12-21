@@ -40,11 +40,13 @@ export function AdCard({ ad, density }: { ad: Ad; density?: PlanId }) {
   const cover = coverFor(ad)
   const age = ageFor(ad.id)
   const scale = DENSITY[density ?? 'diamante']
-  const compact = density === 'plata'
+  const compact = density === 'plata' || density === 'oro'
   const tag = ad.demo
-    ? compact
+    ? density === 'plata'
       ? `${age ? `${age} años` : '21+'} · Demo`
-      : `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)} · Demo`
+      : density === 'oro'
+        ? `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)}`
+        : `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)} · Demo`
     : compact
       ? 'Tu anuncio'
       : `${categoryLabel(ad.category)} · Tu anuncio`

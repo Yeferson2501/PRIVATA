@@ -63,7 +63,7 @@ const AGES: Record<string, number> = {
 const COVERS: Record<string, Cover> = {
   'demo-valentina': { src: asset('hero.jpg'), position: '58% 12%' },
   'demo-antonia': { src: asset('editorial/hotel.jpg'), position: '50% 42%' },
-  'demo-camila': { src: asset('editorial/poblado.jpg'), position: '48% 58%' },
+  'demo-camila': { src: asset('editorial/salon.jpg'), position: '52% 38%' },
   'demo-sofia': { src: asset('editorial/costa.jpg'), position: '40% 40%' },
   'demo-sara': { src: asset('editorial/caribe.jpg'), position: '62% 48%' },
   'demo-renata': { src: asset('editorial/salon.jpg'), position: '46% 40%' },
