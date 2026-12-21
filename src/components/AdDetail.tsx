@@ -13,6 +13,7 @@ import {
   ratingText,
   unitLabel,
 } from '../lib/format'
+import { isTopBoosted } from '../lib/boost'
 import { coverFor } from '../lib/media'
 import type { Ad } from '../types'
 import { AdGrid } from './AdCard'
@@ -52,6 +53,7 @@ export function AdDetail({
     ['Ciudad', ad.city],
     ['Modalidad', modalityLabel(ad.modality)],
     ['Plan', planLabel(planOf(ad))],
+    ...(isTopBoosted(ad) ? ([['Boost', 'En el Top · cola FIFO']] as [string, string][]) : []),
     ['Cobertura', ad.coverage],
     ['Disponibilidad', ad.availability],
     ['Calificación', ad.reviewCount > 0 ? `${ratingText(ad.rating)} · ${ad.reviewCount}` : 'Sin reseñas'],
@@ -82,7 +84,11 @@ export function AdDetail({
             />
           </div>
           <div className="detail-copy">
-            <p className={ad.demo ? 'badge badge-demo' : 'badge'}>{ad.demo ? 'Demostración' : 'Tu anuncio'}</p>
+            <p className="detail-badges">
+              <span className={ad.demo ? 'badge badge-demo' : 'badge'}>{ad.demo ? 'Demostración' : 'Tu anuncio'}</span>
+              {isTopBoosted(ad) ? <span className="badge-top">TOP</span> : null}
+              <span className={`badge-plan badge-plan-${planOf(ad)}`}>{planLabel(planOf(ad))}</span>
+            </p>
             <h1 className="detail-name">{ad.name}</h1>
             <p className="detail-offer">{ad.title}</p>
             <p className="meta">

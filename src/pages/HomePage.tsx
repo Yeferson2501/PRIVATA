@@ -4,6 +4,7 @@ import { AdGrid } from '../components/AdCard'
 import { HeroStage } from '../components/HeroStage'
 import { SearchPill, type SearchDraft } from '../components/SearchPill'
 import { useAds } from '../context/AdsContext'
+import { topQueue } from '../lib/boost'
 import { applyFilters } from '../lib/filter'
 import { planKicker, planLabel, planOf } from '../lib/format'
 import { useTitle } from '../lib/title'
@@ -11,14 +12,18 @@ import { CITIES, PLANS, type Ad, type Filters, type PlanId } from '../types'
 
 const EMPTY: SearchDraft = { city: '', category: '', min: null, max: null, today: false, q: '' }
 
-/** Una fila completa en escritorio: Diamante 4, Oro 5, Plata 6. */
-const PLAN_PREVIEW: Record<PlanId, number> = {
+type SectionId = PlanId | 'top'
+
+/** Una fila completa en escritorio: En el Top y Diamante 4, Oro 5, Plata 6. */
+const PLAN_PREVIEW: Record<SectionId, number> = {
+  top: 4,
   diamante: 4,
   oro: 5,
   plata: 6,
 }
 
-const COLLAPSED: Record<PlanId, boolean> = {
+const COLLAPSED: Record<SectionId, boolean> = {
+  top: false,
   diamante: false,
   oro: false,
   plata: false,
@@ -37,8 +42,8 @@ export function HomePage() {
   const [paused, setPaused] = useState(false)
   const [draft, setDraft] = useState<SearchDraft>(EMPTY)
   const [applied, setApplied] = useState<SearchDraft | null>(null)
-  const [expanded, setExpanded] = useState<Record<PlanId, boolean>>(COLLAPSED)
-  const revealTarget = useRef<PlanId | 'all' | null>(null)
+  const [expanded, setExpanded] = useState<Record<SectionId, boolean>>(COLLAPSED)
+  const revealTarget = useRef<SectionId | 'all' | null>(null)
 
   const catalog = useMemo(() => ads.filter((ad) => ad.demo || ad.owner), [ads])
 
@@ -65,9 +70,14 @@ export function HomePage() {
       plata: sortPlanAds(buckets.plata),
     }
   }, [results])
+  /** Boost activo: cola FIFO. El anuncio sigue en Diamante, Oro o Plata. */
+  const topAds = useMemo(() => topQueue(results), [results])
   const visiblePlans = PLANS.filter((plan) => grouped[plan.id].length > 0)
-  const expandablePlans = visiblePlans.filter((plan) => grouped[plan.id].length > PLAN_PREVIEW[plan.id])
-  const allExpanded = expandablePlans.length > 0 && expandablePlans.every((plan) => expanded[plan.id])
+  const expandableSections: SectionId[] = [
+    ...(topAds.length > PLAN_PREVIEW.top ? (['top'] as const) : []),
+    ...visiblePlans.filter((plan) => grouped[plan.id].length > PLAN_PREVIEW[plan.id]).map((plan) => plan.id),
+  ]
+  const allExpanded = expandableSections.length > 0 && expandableSections.every((section) => expanded[section])
 
   useEffect(() => {
     const target = revealTarget.current
@@ -76,8 +86,10 @@ export function HomePage() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const behavior = reduce ? 'auto' : 'smooth'
     if (target === 'all') {
-      if (expanded.diamante || expanded.oro || expanded.plata) {
-        const firstExtra = document.querySelector('#plan-grid-diamante .portrait:nth-child(5), #plan-grid-oro .portrait:nth-child(6), #plan-grid-plata .portrait:nth-child(7)')
+      if (expanded.top || expanded.diamante || expanded.oro || expanded.plata) {
+        const firstExtra = document.querySelector(
+          '#plan-grid-top .portrait:nth-child(5), #plan-grid-diamante .portrait:nth-child(5), #plan-grid-oro .portrait:nth-child(6), #plan-grid-plata .portrait:nth-child(7)',
+        )
         firstExtra?.scrollIntoView({ behavior, block: 'nearest' })
       } else {
         document.getElementById('anuncios')?.scrollIntoView({ behavior, block: 'start' })
@@ -101,15 +113,15 @@ export function HomePage() {
     document.getElementById('anuncios')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
   }
 
-  function togglePlan(plan: PlanId) {
-    revealTarget.current = plan
-    setExpanded((current) => ({ ...current, [plan]: !current[plan] }))
+  function toggleSection(section: SectionId) {
+    revealTarget.current = section
+    setExpanded((current) => ({ ...current, [section]: !current[section] }))
   }
 
   function toggleAll() {
     const next = !allExpanded
     revealTarget.current = 'all'
-    setExpanded({ diamante: next, oro: next, plata: next })
+    setExpanded({ top: next, diamante: next, oro: next, plata: next })
   }
 
   return (
@@ -134,12 +146,12 @@ export function HomePage() {
       <section className="recommend" id="anuncios">
         <div className="section-head">
           <h2>{applied ? 'Resultados' : 'Anuncios por plan'}</h2>
-          {expandablePlans.length > 0 ? (
+          {expandableSections.length > 0 ? (
             <button
               className="pill-link"
               type="button"
               aria-expanded={allExpanded}
-              aria-controls={expandablePlans.map((plan) => `plan-grid-${plan.id}`).join(' ')}
+              aria-controls={expandableSections.map((section) => `plan-grid-${section}`).join(' ')}
               onClick={toggleAll}
             >
               {allExpanded ? 'Ver menos' : 'Ver todos'}
@@ -163,37 +175,32 @@ export function HomePage() {
           </div>
         ) : (
           <div className="plan-stack">
-            {visiblePlans.map((plan) => {
-              const list = grouped[plan.id]
-              const preview = PLAN_PREVIEW[plan.id]
-              const canExpand = list.length > preview
-              const isOpen = canExpand && expanded[plan.id]
-              const visible = isOpen ? list : list.slice(0, preview)
-              return (
-                <section key={plan.id} className={`plan-block plan-${plan.id}`} aria-labelledby={`plan-${plan.id}`}>
-                  <div className="section-head plan-head">
-                    <div className="plan-copy">
-                      <p className="plan-kicker">{planKicker(plan.id)}</p>
-                      <h3 id={`plan-${plan.id}`}>{planLabel(plan.id)}</h3>
-                    </div>
-                    {canExpand ? (
-                      <button
-                        className="pill-link"
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={`plan-grid-${plan.id}`}
-                        onClick={() => togglePlan(plan.id)}
-                      >
-                        {isOpen ? 'Ver menos' : 'Ver todos'}
-                      </button>
-                    ) : null}
-                  </div>
-                  <div id={`plan-grid-${plan.id}`} className={isOpen ? 'plan-grid is-expanded' : 'plan-grid'}>
-                    <AdGrid ads={visible} density={plan.id} />
-                  </div>
-                </section>
-              )
-            })}
+            {topAds.length > 0 ? (
+              <PlanSection
+                id="top"
+                kicker="Boost activo"
+                title="En el Top"
+                list={topAds}
+                preview={PLAN_PREVIEW.top}
+                expanded={expanded.top}
+                density="diamante"
+                surface="top"
+                onToggle={() => toggleSection('top')}
+              />
+            ) : null}
+            {visiblePlans.map((plan) => (
+              <PlanSection
+                key={plan.id}
+                id={plan.id}
+                kicker={planKicker(plan.id)}
+                title={planLabel(plan.id)}
+                list={grouped[plan.id]}
+                preview={PLAN_PREVIEW[plan.id]}
+                expanded={expanded[plan.id]}
+                density={plan.id}
+                onToggle={() => toggleSection(plan.id)}
+              />
+            ))}
           </div>
         )}
         <p className="note">Los perfiles marcados como demo son ficticios y no corresponden a personas reales.</p>
@@ -223,5 +230,55 @@ export function HomePage() {
         </Link>
       </section>
     </>
+  )
+}
+
+function PlanSection({
+  id,
+  kicker,
+  title,
+  list,
+  preview,
+  expanded,
+  density,
+  surface,
+  onToggle,
+}: {
+  id: SectionId
+  kicker: string
+  title: string
+  list: Ad[]
+  preview: number
+  expanded: boolean
+  density: PlanId
+  surface?: 'top'
+  onToggle: () => void
+}) {
+  const canExpand = list.length > preview
+  const isOpen = canExpand && expanded
+  const visible = isOpen ? list : list.slice(0, preview)
+  return (
+    <section className={`plan-block plan-${id}`} aria-labelledby={`plan-${id}`}>
+      <div className="section-head plan-head">
+        <div className="plan-copy">
+          <p className="plan-kicker">{kicker}</p>
+          <h3 id={`plan-${id}`}>{title}</h3>
+        </div>
+        {canExpand ? (
+          <button
+            className="pill-link"
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={`plan-grid-${id}`}
+            onClick={onToggle}
+          >
+            {isOpen ? 'Ver menos' : 'Ver todos'}
+          </button>
+        ) : null}
+      </div>
+      <div id={`plan-grid-${id}`} className={isOpen ? 'plan-grid is-expanded' : 'plan-grid'}>
+        <AdGrid ads={visible} density={density} surface={surface} />
+      </div>
+    </section>
   )
 }
