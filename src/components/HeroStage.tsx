@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SLIDES } from '../lib/media'
-import { easeInOutCubic, useReducedMotion } from '../lib/motion'
+import { easeInOutQuint, lerp, useReducedMotion } from '../lib/motion'
 
 const AUTO_MS = 4000
-const TRANSITION_MS = 1040
+const TRANSITION_MS = 1120
+const LERP_SCROLL = 0.16
+const LERP_POINTER = 0.14
+const LERP_EPS = 0.0008
 
 type Wipe = { from: number; to: number }
 
@@ -256,13 +259,13 @@ export function HeroStage({ paused }: { paused: boolean }) {
     let frame = 0
     const step = (now: number) => {
       const raw = Math.min(1, (now - started) / TRANSITION_MS)
-      const travel = easeInOutCubic(raw)
-      const modelOut = segment(raw, 0, 0.26)
-      const modelIn = easeInOutCubic(segment(raw, 0.3, 0.94))
-      const atmoOut = easeInOutCubic(segment(raw, 0.18, 0.7))
-      const atmoIn = easeInOutCubic(segment(raw, 0.14, 0.66))
-      const copyOut = segment(raw, 0, 0.22)
-      const copyIn = segment(raw, 0.24, 0.58)
+      const travel = easeInOutQuint(raw)
+      const modelOut = easeInOutQuint(segment(raw, 0, 0.26))
+      const modelIn = easeInOutQuint(segment(raw, 0.3, 0.94))
+      const atmoOut = easeInOutQuint(segment(raw, 0.18, 0.7))
+      const atmoIn = easeInOutQuint(segment(raw, 0.14, 0.66))
+      const copyOut = easeInOutQuint(segment(raw, 0, 0.22))
+      const copyIn = easeInOutQuint(segment(raw, 0.24, 0.58))
 
       paint(outgoing.photo, modelOut >= 1 ? 0 : (1 - modelOut) ** 2)
       paint(incoming.photo, modelIn)
@@ -322,38 +325,41 @@ export function HeroStage({ paused }: { paused: boolean }) {
   useEffect(() => {
     const visual = visualRef.current
     if (!visual || reduce) return
+    const far = [...visual.querySelectorAll<HTMLElement>('[data-hero-far]')]
+    const mid = [...visual.querySelectorAll<HTMLElement>('[data-hero-mid]')]
+    const accent = [...visual.querySelectorAll<HTMLElement>('[data-hero-accent]')]
+    const photos = [...visual.querySelectorAll<HTMLElement>('[data-hero-photo]')]
+    const low = visual.querySelector<HTMLElement>('[data-hero-mist="low"]')
+    const high = visual.querySelector<HTMLElement>('[data-hero-mist="high"]')
+    const rail = visual.querySelector<HTMLElement>('[data-hero-rail]')
     let frame = 0
-    const apply = () => {
-      frame = 0
-      const y = window.scrollY
+    let current = window.scrollY
+    let target = current
+    const apply = (y: number) => {
       const vh = window.innerHeight || 1
-      const low = visual.querySelector<HTMLElement>('[data-hero-mist="low"]')
-      const high = visual.querySelector<HTMLElement>('[data-hero-mist="high"]')
-      const rail = visual.querySelector<HTMLElement>('[data-hero-rail]')
-      visual.style.setProperty('--sy', `${y}px`)
-      visual.querySelectorAll<HTMLElement>('[data-hero-far]').forEach((node) => {
-        node.style.transform = `translate3d(0, ${y * 0.16}px, 0)`
-      })
-      visual.querySelectorAll<HTMLElement>('[data-hero-mid]').forEach((node) => {
-        node.style.transform = `translate3d(0, ${y * 0.3}px, 0)`
-      })
-      visual.querySelectorAll<HTMLElement>('[data-hero-accent]').forEach((node) => {
-        node.style.transform = `translate3d(0, ${y * 0.46}px, 0)`
-      })
-      visual.querySelectorAll<HTMLElement>('[data-hero-photo]').forEach((node) => {
-        node.style.transform = `translate3d(0, ${y * 0.4}px, 0)`
-      })
+      visual.style.setProperty('--sy', `${y.toFixed(2)}px`)
+      for (const node of far) node.style.transform = `translate3d(0, ${(y * 0.16).toFixed(2)}px, 0)`
+      for (const node of mid) node.style.transform = `translate3d(0, ${(y * 0.3).toFixed(2)}px, 0)`
+      for (const node of accent) node.style.transform = `translate3d(0, ${(y * 0.46).toFixed(2)}px, 0)`
+      for (const node of photos) node.style.transform = `translate3d(0, ${(y * 0.4).toFixed(2)}px, 0)`
       if (low) {
         const grow = 1 + Math.min(y / vh, 1) * 0.28
-        low.style.transform = `translate3d(0, ${-y * 0.38}px, 0) scale(${grow})`
+        low.style.transform = `translate3d(0, ${(-y * 0.38).toFixed(2)}px, 0) scale(${grow.toFixed(4)})`
       }
       if (high) high.style.opacity = String(Math.min(1, y / (vh * 0.5)))
       if (rail) rail.style.opacity = String(1 - Math.min(1, y / (vh * 0.5)))
     }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(apply)
+    const tick = () => {
+      current = lerp(current, target, LERP_SCROLL)
+      if (Math.abs(target - current) < 0.08) current = target
+      apply(current)
+      frame = current === target ? 0 : requestAnimationFrame(tick)
     }
-    apply()
+    const onScroll = () => {
+      target = window.scrollY
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+    apply(current)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
@@ -366,15 +372,44 @@ export function HeroStage({ paused }: { paused: boolean }) {
     if (!visual || reduce) return
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     if (!fine) return
+    let frame = 0
+    let tx = 0
+    let ty = 0
+    let cx = 0
+    let cy = 0
+    const write = () => {
+      visual.style.setProperty('--mx', cx.toFixed(4))
+      visual.style.setProperty('--my', cy.toFixed(4))
+    }
+    const tick = () => {
+      cx = lerp(cx, tx, LERP_POINTER)
+      cy = lerp(cy, ty, LERP_POINTER)
+      if (Math.abs(tx - cx) < LERP_EPS) cx = tx
+      if (Math.abs(ty - cy) < LERP_EPS) cy = ty
+      write()
+      frame = cx === tx && cy === ty ? 0 : requestAnimationFrame(tick)
+    }
+    const start = () => {
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
     const onMove = (event: PointerEvent) => {
       const rect = visual.getBoundingClientRect()
-      const x = (event.clientX - rect.left) / rect.width - 0.5
-      const y = (event.clientY - rect.top) / rect.height - 0.5
-      visual.style.setProperty('--mx', x.toFixed(4))
-      visual.style.setProperty('--my', y.toFixed(4))
+      tx = (event.clientX - rect.left) / rect.width - 0.5
+      ty = (event.clientY - rect.top) / rect.height - 0.5
+      start()
+    }
+    const onLeave = () => {
+      tx = 0
+      ty = 0
+      start()
     }
     visual.addEventListener('pointermove', onMove)
-    return () => visual.removeEventListener('pointermove', onMove)
+    visual.addEventListener('pointerleave', onLeave)
+    return () => {
+      visual.removeEventListener('pointermove', onMove)
+      visual.removeEventListener('pointerleave', onLeave)
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [reduce])
 
   const shown = wipe ? wipe.to : index
@@ -435,6 +470,12 @@ export function HeroStage({ paused }: { paused: boolean }) {
                       <div className="photo-ken" data-model>
                         <div className="photo-frame" data-shot={slideIndex + 1}>
                           <img src={item.image} alt="" style={{ objectPosition: item.position }} />
+                        </div>
+                        <div className="photo-lights" aria-hidden="true">
+                          <span className="photo-beam photo-beam-a" />
+                          <span className="photo-beam photo-beam-b" />
+                          <span className="photo-rim" />
+                          <span className="photo-glow" />
                         </div>
                       </div>
                     </div>
