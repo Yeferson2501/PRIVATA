@@ -34,6 +34,7 @@ type Draft = {
   contact: string
   contactKind: ContactKind
   plan: PlanId
+  topBoost: boolean
 }
 
 const EMPTY: Draft = {
@@ -50,6 +51,7 @@ const EMPTY: Draft = {
   contact: '',
   contactKind: 'whatsapp',
   plan: 'plata',
+  topBoost: false,
 }
 
 const ORDER = ['name', 'title', 'category', 'city', 'modality', 'plan', 'price', 'coverage', 'availability', 'description', 'contact']
@@ -89,10 +91,11 @@ function fromAd(ad: Ad): Draft {
     contact: ad.contact,
     contactKind: ad.contactKind,
     plan: isPlan(ad.plan) ? ad.plan : 'plata',
+    topBoost: Boolean(ad.topBoost?.active),
   }
 }
 
-function toAd(draft: Draft, id: string, createdAt: number): Ad {
+function toAd(draft: Draft, id: string, createdAt: number, boostedAt?: string): Ad {
   return {
     id,
     name: draft.name.trim(),
@@ -110,6 +113,9 @@ function toAd(draft: Draft, id: string, createdAt: number): Ad {
     contact: draft.contact.trim(),
     contactKind: draft.contactKind,
     plan: isPlan(draft.plan) ? draft.plan : 'plata',
+    topBoost: draft.topBoost
+      ? { active: true, boostedAt: boostedAt ?? new Date().toISOString() }
+      : undefined,
     demo: false,
     owner: true,
     createdAt,
@@ -129,6 +135,7 @@ function PublishForm({ editId }: { editId: string }) {
   useTitle(existing ? 'Editar anuncio' : 'Publicar')
   const idRef = useRef(existing?.id ?? crypto.randomUUID())
   const createdRef = useRef(existing?.createdAt ?? 0)
+  const boostedRef = useRef(existing?.topBoost?.boostedAt)
   const [draft, setDraft] = useState<Draft>(existing ? fromAd(existing) : EMPTY)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [phase, setPhase] = useState<'edit' | 'review'>('edit')
@@ -152,13 +159,16 @@ function PublishForm({ editId }: { editId: string }) {
   }
 
   function confirm() {
-    const ad = toAd(draft, idRef.current, createdRef.current || Date.now())
+    if (draft.topBoost && !boostedRef.current) boostedRef.current = new Date().toISOString()
+    if (!draft.topBoost) boostedRef.current = undefined
+    const ad = toAd(draft, idRef.current, createdRef.current || Date.now(), boostedRef.current)
     publish(ad)
     navigate(`/anuncio/${ad.id}`)
   }
 
   const priceNumber = Number(digitsOnly(draft.price))
-  const previewAd = phase === 'review' ? toAd(draft, idRef.current, createdRef.current || Date.now()) : null
+  const previewAd =
+    phase === 'review' ? toAd(draft, idRef.current, createdRef.current || Date.now(), boostedRef.current) : null
 
   if (editId && !existing) {
     return (
@@ -228,6 +238,20 @@ function PublishForm({ editId }: { editId: string }) {
                   ))}
                 </select>
               </Field>
+              <label className="field boost-option">
+                <span>
+                  <input
+                    type="checkbox"
+                    checked={draft.topBoost}
+                    onChange={(event) => update('topBoost', event.target.checked)}
+                  />{' '}
+                  Boost Top (opcional)
+                </span>
+                <span className="meta">
+                  Si lo activas, el anuncio entra a la cola En el Top y sigue en su plan. El orden es FIFO: el primero
+                  en activarlo aparece primero.
+                </span>
+              </label>
               <div className="pair">
                 <Field id="price" label="Tarifa (COP)" error={errors.price}>
                   <input id="price" inputMode="numeric" maxLength={7} placeholder="380000" value={draft.price} aria-invalid={Boolean(errors.price)} onChange={(event) => update('price', digitsOnly(event.target.value))} />

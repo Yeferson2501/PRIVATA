@@ -61,6 +61,18 @@ export type Review = {
   score: number
 }
 
+/**
+ * Boost de visibilidad. Si `active` es true, el anuncio entra a la cola
+ * **En el Top** sin salir de su plan (Diamante, Oro o Plata).
+ * La cola es FIFO: se ordena por `boostedAt` ascendente — el primero en
+ * activar el boost aparece primero y es el primero en salir.
+ */
+export type TopBoost = {
+  active: boolean
+  boostedAt: string
+  position?: number
+}
+
 export type Ad = {
   id: string
   name: string
@@ -79,6 +91,7 @@ export type Ad = {
   contact: string
   contactKind: ContactKind
   plan: PlanId
+  topBoost?: TopBoost
   demo: boolean
   owner: boolean
   createdAt: number

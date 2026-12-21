@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useFavorites } from '../context/Favorites'
 import { useFlight } from '../context/Flight'
-import { categoryLabel, cop, ratingText } from '../lib/format'
+import { isTopBoosted } from '../lib/boost'
+import { categoryLabel, cop, planLabel, planOf, ratingText } from '../lib/format'
 import { ageFor, coverFor } from '../lib/media'
 import { useReducedMotion } from '../lib/motion'
 import type { Ad, PlanId } from '../types'
@@ -27,7 +28,15 @@ const DENSITY: Record<PlanId, { star: number; pin: number; heart: number }> = {
   plata: { star: 10, pin: 11, heart: 13 },
 }
 
-export function AdCard({ ad, density }: { ad: Ad; density?: PlanId }) {
+export function AdCard({
+  ad,
+  density,
+  surface,
+}: {
+  ad: Ad
+  density?: PlanId
+  surface?: 'top'
+}) {
   const navigate = useNavigate()
   const { start } = useFlight()
   const favorites = useFavorites()
@@ -39,14 +48,21 @@ export function AdCard({ ad, density }: { ad: Ad; density?: PlanId }) {
   const [pop, setPop] = useState(false)
   const cover = coverFor(ad)
   const age = ageFor(ad.id)
+  const plan = planOf(ad)
+  const boosted = isTopBoosted(ad)
   const scale = DENSITY[density ?? 'diamante']
   const compact = density === 'plata' || density === 'oro'
+  const showPlan = surface === 'top'
   const tag = ad.demo
-    ? density === 'plata'
-      ? `${age ? `${age} años` : '21+'} · Demo`
-      : density === 'oro'
-        ? `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)}`
-        : `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)} · Demo`
+    ? showPlan
+      ? `${age ? `${age} años` : '21+'} · ${planLabel(plan)} · ${categoryLabel(ad.category)} · Demo`
+      : density === 'plata'
+        ? boosted
+          ? `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)} · Demo`
+          : `${age ? `${age} años` : '21+'} · Demo`
+        : density === 'oro'
+          ? `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)}`
+          : `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)} · Demo`
     : compact
       ? 'Tu anuncio'
       : `${categoryLabel(ad.category)} · Tu anuncio`
@@ -81,7 +97,13 @@ export function AdCard({ ad, density }: { ad: Ad; density?: PlanId }) {
     navigate(`/anuncio/${ad.id}`)
   }
 
-  const className = ['portrait', density ? `portrait-${density}` : '', shown ? 'is-in' : '', settled ? 'is-settled' : '']
+  const className = [
+    'portrait',
+    density ? `portrait-${density}` : '',
+    boosted ? 'is-boosted' : '',
+    shown ? 'is-in' : '',
+    settled ? 'is-settled' : '',
+  ]
     .filter(Boolean)
     .join(' ')
 
@@ -96,6 +118,16 @@ export function AdCard({ ad, density }: { ad: Ad; density?: PlanId }) {
       <Link className="portrait-link" to={`/anuncio/${ad.id}`} onClick={open}>
         <img className="portrait-img" src={cover.src} alt="" style={{ objectPosition: cover.position }} />
         <span className="price-pill">{cop(ad.price)}</span>
+        {boosted || showPlan ? (
+          <span className="card-badges">
+            {boosted ? (
+              <span className="badge-top" aria-label="Boost Top activo">
+                TOP
+              </span>
+            ) : null}
+            {showPlan ? <span className={`badge-plan badge-plan-${plan}`}>{planLabel(plan)}</span> : null}
+          </span>
+        ) : null}
         <span className="portrait-shade" aria-hidden="true" />
         <span className="portrait-copy">
           <span className="portrait-name">{ad.name}</span>
@@ -126,12 +158,20 @@ export function AdCard({ ad, density }: { ad: Ad; density?: PlanId }) {
   )
 }
 
-export function AdGrid({ ads, density }: { ads: Ad[]; density?: PlanId }) {
+export function AdGrid({
+  ads,
+  density,
+  surface,
+}: {
+  ads: Ad[]
+  density?: PlanId
+  surface?: 'top'
+}) {
   if (ads.length === 0) return null
   return (
     <div className={density ? `ad-grid ad-grid-${density}` : 'ad-grid'}>
       {ads.map((ad) => (
-        <AdCard key={ad.id} ad={ad} density={density} />
+        <AdCard key={ad.id} ad={ad} density={density} surface={surface} />
       ))}
     </div>
   )

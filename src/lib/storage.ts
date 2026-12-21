@@ -1,4 +1,4 @@
-import type { Ad } from '../types'
+import type { Ad, TopBoost } from '../types'
 import { isCategory, isCity, isContactKind, isModality, isPlan, isUnit } from './format'
 
 const ADS_KEY = 'privata.user-ads.v1'
@@ -19,6 +19,7 @@ function sanitize(value: unknown): Ad | null {
   const plan = text(item.plan, 16)
   const price = typeof item.price === 'number' ? item.price : Number.NaN
   const createdAt = typeof item.createdAt === 'number' ? item.createdAt : Number.NaN
+  const topBoost = boostOf(item.topBoost)
   if (!isCategory(category) || !isCity(city) || !isModality(modality) || !isUnit(unit)) return null
   if (!isContactKind(contactKind) || !Number.isFinite(price) || !Number.isFinite(createdAt)) return null
   const name = text(item.name, 48)
@@ -43,10 +44,20 @@ function sanitize(value: unknown): Ad | null {
     contact,
     contactKind,
     plan: isPlan(plan) ? plan : 'plata',
+    topBoost,
     demo: false,
     owner: true,
     createdAt,
   }
+}
+
+function boostOf(value: unknown): TopBoost | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const item = value as Record<string, unknown>
+  const boostedAt = text(item.boostedAt, 40)
+  if (item.active !== true || !boostedAt) return undefined
+  const position = typeof item.position === 'number' && Number.isFinite(item.position) ? item.position : undefined
+  return { active: true, boostedAt, position }
 }
 
 export function readUserAds() {

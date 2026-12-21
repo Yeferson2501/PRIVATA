@@ -73,6 +73,21 @@ const AGES: Record<string, number> = {
   'demo-adriana': 28,
   'demo-nicole': 26,
   'demo-estefania': 27,
+  'demo-mariangel': 28,
+  'demo-laura': 24,
+  'demo-paloma': 26,
+  'demo-julieta': 30,
+  'demo-michelle': 25,
+  'demo-constanza': 29,
+  'demo-veronica': 23,
+  'demo-jessica': 24,
+  'demo-karen': 27,
+  'demo-silvia': 25,
+  'demo-monica': 22,
+  'demo-patricia': 28,
+  'demo-angela': 23,
+  'demo-claudia': 26,
+  'demo-liliana': 24,
 }
 
 const COVERS: Record<string, Cover> = {
@@ -106,6 +121,21 @@ const COVERS: Record<string, Cover> = {
   'demo-adriana': { src: asset('editorial/costa.jpg'), position: '28% 44%' },
   'demo-nicole': { src: asset('editorial/caribe.jpg'), position: '34% 52%' },
   'demo-estefania': { src: asset('editorial/andina.jpg'), position: '64% 38%' },
+  'demo-mariangel': { src: asset('editorial/hotel.jpg'), position: '36% 40%' },
+  'demo-laura': { src: asset('editorial/poblado.jpg'), position: '42% 36%' },
+  'demo-paloma': { src: asset('editorial/caribe.jpg'), position: '48% 44%' },
+  'demo-julieta': { src: asset('editorial/cali.jpg'), position: '32% 50%' },
+  'demo-michelle': { src: asset('editorial/costa.jpg'), position: '64% 34%' },
+  'demo-constanza': { src: asset('editorial/andina.jpg'), position: '38% 42%' },
+  'demo-veronica': { src: asset('editorial/salon.jpg'), position: '54% 36%' },
+  'demo-jessica': { src: asset('editorial/cali.jpg'), position: '58% 40%' },
+  'demo-karen': { src: asset('editorial/andes.jpg'), position: '36% 42%' },
+  'demo-silvia': { src: asset('editorial/caribe.jpg'), position: '22% 58%' },
+  'demo-monica': { src: asset('editorial/poblado.jpg'), position: '62% 38%' },
+  'demo-patricia': { src: asset('editorial/costa.jpg'), position: '46% 40%' },
+  'demo-angela': { src: asset('editorial/andina.jpg'), position: '56% 44%' },
+  'demo-claudia': { src: asset('editorial/salon.jpg'), position: '28% 32%' },
+  'demo-liliana': { src: asset('editorial/andes.jpg'), position: '60% 36%' },
 }
 
 const BY_CITY: Record<string, Cover> = {
