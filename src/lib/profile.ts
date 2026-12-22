@@ -1,5 +1,4 @@
-import type { Ad, PlanId, Review } from '../types'
-import { isTopBoosted } from './boost'
+import type { Ad, CategoryId, ModalityId, PlanId } from '../types'
 import { asset, categoryLabel, cop, modalityLabel, planLabel, planOf, unitLabel } from './format'
 import { type Cover } from './media'
 
@@ -19,14 +18,17 @@ export type ProfilePost = {
   photoCount: number
 }
 
+export type ProfileService = {
+  title: string
+  detail: string
+}
+
 export type ModelProfile = {
   handle: string
   cover: Cover
   banner: Cover
   posts: ProfilePost[]
-  reviews: Review[]
-  followers: number
-  following: number
+  services: ProfileService[]
   photoCount: number
   exclusiveCount: number
   presence: 'Disponible hoy' | 'En línea'
@@ -101,27 +103,95 @@ export function handleFromName(name: string) {
   return `@${slug || 'perfil'}`
 }
 
-function extraReviews(ad: Ad): Review[] {
-  if (!ad.demo) return []
-  const seed = hash(ad.id)
-  const pool: Review[] = [
+const CATEGORY_SERVICES: Record<CategoryId, ProfileService[]> = {
+  escorts: [
     {
-      author: 'Martín G.',
-      text: `La ficha de ${ad.city} coincidió con lo publicado. Trato claro y horario respetado.`,
-      score: 5,
+      title: 'Acompañamiento para cenas y eventos',
+      detail: 'Cenas, copas y planes con reserva, con conversación fácil y presentación cuidada.',
     },
     {
-      author: 'Laura C.',
-      text: `Confirmó ${ad.coverage || ad.city} antes de la cita. Sin cambios de última hora.`,
-      score: 4,
+      title: 'Compañía en salidas sociales',
+      detail: 'Presencia discreta en encuentros públicos, con zona y horario confirmados antes de salir.',
+    },
+  ],
+  acompanantes: [
+    {
+      title: 'Acompañamiento para cenas, copas y eventos',
+      detail: 'Planes sociales con cita previa, trato claro y puntualidad.',
     },
     {
-      author: 'Julián M.',
-      text: `La tarifa de ${cop(ad.price)} por ${unitLabel(ad.unit)} fue exactamente la del anuncio.`,
-      score: 5,
+      title: 'Compañía en la ciudad',
+      detail: 'Salidas cortas o una tarde completa, según la disponibilidad publicada.',
+    },
+  ],
+  modelos: [
+    {
+      title: 'Acompañamiento en eventos y presentaciones',
+      detail: 'Presencia editorial para cenas, lanzamientos y planes con reserva.',
+    },
+    {
+      title: 'Compañía en agenda social',
+      detail: 'Encuentros acordados con anticipación, dentro de la cobertura del anuncio.',
+    },
+  ],
+  influencers: [
+    {
+      title: 'Acompañamiento en eventos y planes sociales',
+      detail: 'Compañía para cenas, copas y encuentros con cita previa.',
+    },
+    {
+      title: 'Presencia en agenda pública',
+      detail: 'Planes acordados con discreción y confirmación de zona antes de salir.',
+    },
+  ],
+  vip: [
+    {
+      title: 'Experiencia VIP con agenda reservada',
+      detail: 'Pocas citas, confirmación anticipada y un plan a medida para la noche o el evento.',
+    },
+    {
+      title: 'Acompañamiento para cenas y veladas',
+      detail: 'Cena, conversación y presencia cuidada, con el lugar confirmado de antemano.',
+    },
+  ],
+}
+
+const MODALITY_SERVICES: Record<ModalityId, ProfileService> = {
+  presencial: {
+    title: 'Atención presencial',
+    detail: 'Encuentro en persona, en el punto acordado dentro de la zona de cobertura.',
+  },
+  domicilio: {
+    title: 'Atención a domicilio',
+    detail: 'Desplazamiento dentro de la cobertura publicada, con la dirección confirmada antes.',
+  },
+  virtual: {
+    title: 'Atención virtual',
+    detail: 'Conversación o videollamada en el horario publicado, sin desplazamiento.',
+  },
+  hotel: {
+    title: 'Atención en hotel',
+    detail: 'Encuentro en hotel dentro de la zona de cobertura, con el lugar confirmado antes.',
+  },
+}
+
+export function servicesFor(ad: Ad): ProfileService[] {
+  const coverage = ad.coverage || 'Cobertura por confirmar'
+  return [
+    ...CATEGORY_SERVICES[ad.category],
+    {
+      ...MODALITY_SERVICES[ad.modality],
+      detail: `${MODALITY_SERVICES[ad.modality].detail} Modalidad: ${modalityLabel(ad.modality)}.`,
+    },
+    {
+      title: 'Cita previa y trato discreto',
+      detail: ad.availability || 'Disponibilidad con cita previa.',
+    },
+    {
+      title: `Cobertura en ${ad.city}`,
+      detail: coverage,
     },
   ]
-  return [pool[seed % pool.length], pool[(seed + 1) % pool.length]]
 }
 
 export function vipMonthlyFor(plan: PlanId) {
@@ -200,17 +270,7 @@ export function profileFor(ad: Ad): ModelProfile {
     }
   })
 
-  const reviews = [...(ad.review ? [ad.review] : []), ...extraReviews(ad)].filter(
-    (item, index, list) => list.findIndex((other) => other.author === item.author && other.text === item.text) === index,
-  )
-
-  const followers =
-    160 +
-    (ad.reviewCount || 0) * 19 +
-    (planOf(ad) === 'diamante' ? 480 : planOf(ad) === 'oro' ? 240 : 90) +
-    (isTopBoosted(ad) ? 70 : 0) +
-    (seed % 40)
-
+  const services = servicesFor(ad)
   const plan = planOf(ad)
   const exclusiveCount = posts.filter((item) => item.exclusive).length
 
@@ -225,9 +285,7 @@ export function profileFor(ad: Ad): ModelProfile {
           ? { src: look[0].src, position: '50% 4%' }
           : { src: look[0].src, position: '72% 8%' },
     posts,
-    followers,
-    following: 42 + (seed % 28),
-    reviews,
+    services,
     photoCount: posts.length,
     exclusiveCount,
     presence: presenceFor(ad),

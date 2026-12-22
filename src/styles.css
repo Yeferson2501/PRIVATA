@@ -1771,11 +1771,22 @@ textarea::placeholder { color: var(--muted); }
 .profile-presence { color: #b8f0cc; }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-actions .btn { min-height: 42px; }
-.profile-actions .is-following {
-  border-color: rgba(255, 77, 147, 0.5);
-  background: rgba(255, 77, 147, 0.12);
-  color: var(--accent-soft);
+.btn-channel {
+  min-height: 42px;
+  padding: 0 16px;
 }
+.btn-whatsapp {
+  border-color: rgba(61, 204, 122, 0.42);
+  background: rgba(61, 204, 122, 0.12);
+  color: #c8f5d8;
+}
+.btn-whatsapp:hover { background: rgba(61, 204, 122, 0.2); }
+.btn-telegram {
+  border-color: rgba(90, 184, 232, 0.45);
+  background: rgba(90, 184, 232, 0.12);
+  color: #d4eefb;
+}
+.btn-telegram:hover { background: rgba(90, 184, 232, 0.2); }
 .profile-place {
   display: inline-flex;
   align-items: flex-start;
@@ -2010,9 +2021,27 @@ textarea::placeholder { color: var(--muted); }
   background: rgba(10, 6, 8, 0.28);
 }
 .profile-ads { min-width: 0; }
-.profile-info { display: grid; gap: 28px; }
-.profile-info h2 { font-size: 2rem; margin-bottom: 12px; }
-.profile-reviews { display: grid; gap: 10px; list-style: none; }
+.profile-services { display: grid; gap: 28px; min-width: 0; }
+.profile-services h2 { font-size: 2rem; margin-bottom: 12px; }
+.profile-services-lead { color: var(--text-soft); margin-bottom: 16px; max-width: 68ch; }
+.service-list { display: grid; gap: 10px; list-style: none; }
+.service-card {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  min-width: 0;
+}
+.service-card h3 {
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.service-card p { color: var(--text-soft); overflow-wrap: anywhere; }
 .post-dialog {
   width: min(920px, 100%);
   max-height: min(86vh, 760px);
@@ -2283,6 +2312,7 @@ textarea::placeholder { color: var(--muted); }
   .feed-tag { grid-column: 1 / -1; justify-self: start; }
   .vip-card { padding: 16px; }
   .vip-booking-actions .btn { flex: 1 1 140px; }
+  .profile-actions .btn-channel { flex: 1 1 140px; }
   .post-dialog { max-height: calc(100vh - 96px); }
   .scrim { padding-bottom: 76px; }
 }

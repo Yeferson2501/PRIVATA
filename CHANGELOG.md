@@ -2,9 +2,11 @@
 
 ## [Unreleased]
 
-- El perfil `/perfil/:id` ya no muestra las historias destacadas circulares (`Tarifas`, `Zona`, `Disponibilidad`, `Servicios`). La cabecera y la bio quedan junto a las pestañas Feed, Galería, Anuncios y Reseñas.
+- En `/perfil/:id`, la cabecera y la tarjeta VIP muestran **WhatsApp** y **Telegram**. Si el anuncio es real y publicó ese canal, el botón abre `wa.me` o `t.me`. En perfiles de demostración, o si el canal no está configurado, un diálogo indica que no se abre un chat real ni se comparten datos.
+- La pestaña del perfil se llama **Servicios**: lista de experiencias según categoría y modalidad, más tarifa, modalidad, disponibilidad, ciudad, cobertura, plan y boost. Las métricas de la portada muestran publicaciones, exclusivos y servicios.
+- El perfil `/perfil/:id` ya no muestra las historias destacadas circulares (`Tarifas`, `Zona`, `Disponibilidad`, `Servicios`). La cabecera y la bio quedan junto a las pestañas Feed, Galería, Anuncios y Servicios.
 - El perfil `/perfil/:id` combina la portada panorámica, la suscripción VIP de demostración y el feed con publicaciones públicas y exclusivas bloqueadas, junto con la galería en cuadrícula. La suscripción y los desbloqueos se guardan en este navegador y no hay cobro real.
-- En la ficha de cada anuncio, junto al nombre, hay un botón **Ver perfil** que abre `/perfil/:id`. El perfil usa una cabecera editorial tipo Instagram: avatar con aro según el plan, handle, métricas, cuadrícula de publicaciones, anuncios y reseñas.
+- En la ficha de cada anuncio, junto al nombre, hay un botón **Ver perfil** que abre `/perfil/:id`. El perfil usa una cabecera editorial tipo Instagram: avatar con aro según el plan, handle, métricas, cuadrícula de publicaciones, anuncios y servicios.
 - Las tarjetas se distinguen por plan: Plata neutra, Oro con borde y brillo dorado, Diamante con bisel cristal blanco-azulado y destello al pasar el cursor. **En el Top** usa el marco rosa-coral del logo, un pulso sutil y un contador `MM:SS` en vivo del boost de 30 minutos.
 - En **En el Top**, cada tarjeta muestra las insignias `TOP` y el plan (`Diamante`, `Oro` o `Plata`). En Diamante, Oro, Plata, Explorar y el resto de vistas, la tarjeta muestra solo la insignia del plan, sin `TOP` ni el resaltado de boost.
 - El inicio abre con la sección **En el Top**: anuncios con boost activo, en cola FIFO (`boostedAt` ascendente). El boost no saca al anuncio de Diamante, Oro o Plata. Las tarjetas usan la grilla de Diamante, lucen la insignia `TOP` junto al plan y se despliegan de 4 a 15 con `Ver todos`.
