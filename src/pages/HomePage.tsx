@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AdGrid } from '../components/AdCard'
 import { HeroStage } from '../components/HeroStage'
@@ -43,7 +43,7 @@ export function HomePage() {
   const [draft, setDraft] = useState<SearchDraft>(EMPTY)
   const [applied, setApplied] = useState<SearchDraft | null>(null)
   const [expanded, setExpanded] = useState<Record<SectionId, boolean>>(COLLAPSED)
-  const revealTarget = useRef<SectionId | 'all' | null>(null)
+  const [revealTarget, setRevealTarget] = useState<SectionId | 'all' | null>(null)
 
   const catalog = useMemo(() => ads.filter((ad) => ad.demo || ad.owner), [ads])
 
@@ -80,9 +80,8 @@ export function HomePage() {
   const allExpanded = expandableSections.length > 0 && expandableSections.every((section) => expanded[section])
 
   useEffect(() => {
-    const target = revealTarget.current
-    if (!target) return
-    revealTarget.current = null
+    if (!revealTarget) return
+    const target = revealTarget
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const behavior = reduce ? 'auto' : 'smooth'
     if (target === 'all') {
@@ -94,6 +93,7 @@ export function HomePage() {
       } else {
         document.getElementById('anuncios')?.scrollIntoView({ behavior, block: 'start' })
       }
+      setRevealTarget(null)
       return
     }
     if (expanded[target]) {
@@ -101,10 +101,26 @@ export function HomePage() {
         `#plan-grid-${target} .portrait:nth-child(${PLAN_PREVIEW[target] + 1})`,
       )
       firstExtra?.scrollIntoView({ behavior, block: 'nearest' })
+      setRevealTarget(null)
       return
     }
-    document.getElementById(`plan-${target}`)?.scrollIntoView({ behavior, block: 'start' })
-  }, [expanded])
+    let inner = 0
+    const frame = window.requestAnimationFrame(() => {
+      inner = window.requestAnimationFrame(() => {
+        const block = document.getElementById(`plan-block-${target}`)
+        if (block) {
+          const navH = document.querySelector('.header')?.getBoundingClientRect().height ?? 74
+          const top = window.scrollY + block.getBoundingClientRect().top - navH - 8
+          window.scrollTo({ top: Math.max(0, top), behavior })
+        }
+        setRevealTarget(null)
+      })
+    })
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.cancelAnimationFrame(inner)
+    }
+  }, [expanded, revealTarget])
 
   function submit() {
     setApplied(draft)
@@ -114,13 +130,13 @@ export function HomePage() {
   }
 
   function toggleSection(section: SectionId) {
-    revealTarget.current = section
+    setRevealTarget(section)
     setExpanded((current) => ({ ...current, [section]: !current[section] }))
   }
 
   function toggleAll() {
     const next = !allExpanded
-    revealTarget.current = 'all'
+    setRevealTarget('all')
     setExpanded({ top: next, diamante: next, oro: next, plata: next })
   }
 
@@ -258,7 +274,7 @@ function PlanSection({
   const isOpen = canExpand && expanded
   const visible = isOpen ? list : list.slice(0, preview)
   return (
-    <section className={`plan-block plan-${id}`} aria-labelledby={`plan-${id}`}>
+    <section className={`plan-block plan-${id}`} id={`plan-block-${id}`} aria-labelledby={`plan-${id}`}>
       <div className="section-head plan-head">
         <div className="plan-copy">
           <p className="plan-kicker">
