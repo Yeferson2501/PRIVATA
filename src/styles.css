@@ -133,9 +133,9 @@ html { scrollbar-color: #4a3038 var(--bg); }
   transition: background 0.5s var(--ease), border-color 0.5s var(--ease), backdrop-filter 0.5s var(--ease);
 }
 .header.is-solid {
-  background: rgba(10, 6, 8, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(10, 6, 8, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom-color: rgba(255, 255, 255, 0.12);
 }
 .brand-lockup,
@@ -993,11 +993,13 @@ html { scrollbar-color: #4a3038 var(--bg); }
   margin-bottom: 0;
   align-items: flex-end;
   flex-wrap: nowrap;
-  padding: 10px 0 12px;
-  background: linear-gradient(180deg, rgba(10, 6, 8, 0.94) 0%, rgba(23, 14, 19, 0.88) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 10px 24px rgba(7, 4, 6, 0.28);
+  margin-right: calc(-1 * clamp(20px, 7vw, 120px));
+  margin-left: calc(-1 * clamp(20px, 7vw, 120px));
+  padding: 10px clamp(20px, 7vw, 120px) 12px;
+  background: linear-gradient(180deg, rgba(10, 6, 8, 0.98) 0%, rgba(23, 14, 19, 0.96) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 28px rgba(7, 4, 6, 0.42);
 }
 .plan-head .pill-link { flex: 0 0 auto; }
 .plan-copy { display: grid; gap: 6px; min-width: 0; }
