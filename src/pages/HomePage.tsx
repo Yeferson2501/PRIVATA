@@ -103,7 +103,10 @@ export function HomePage() {
       firstExtra?.scrollIntoView({ behavior, block: 'nearest' })
       return
     }
-    document.getElementById(`plan-${target}`)?.scrollIntoView({ behavior, block: 'start' })
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(`plan-block-${target}`)?.scrollIntoView({ behavior, block: 'start' })
+    })
+    return () => window.cancelAnimationFrame(frame)
   }, [expanded])
 
   function submit() {
@@ -258,7 +261,7 @@ function PlanSection({
   const isOpen = canExpand && expanded
   const visible = isOpen ? list : list.slice(0, preview)
   return (
-    <section className={`plan-block plan-${id}`} aria-labelledby={`plan-${id}`}>
+    <section className={`plan-block plan-${id}`} id={`plan-block-${id}`} aria-labelledby={`plan-${id}`}>
       <div className="section-head plan-head">
         <div className="plan-copy">
           <p className="plan-kicker">

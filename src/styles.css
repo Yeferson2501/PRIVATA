@@ -27,7 +27,7 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { overflow-x: hidden; }
+html { overflow-x: clip; }
 
 html,
 body,
@@ -35,7 +35,7 @@ body,
 
 body {
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.5;
@@ -959,8 +959,8 @@ html { scrollbar-color: #4a3038 var(--bg); }
   padding-top: 36px;
   padding-bottom: 64px;
 }
-#anuncios,
-.plan-block { scroll-margin-top: 112px; }
+#anuncios { scroll-margin-top: 112px; }
+.plan-block { scroll-margin-top: calc(var(--nav-h) + 8px); }
 .section-head {
   display: flex;
   align-items: flex-end;
@@ -986,7 +986,20 @@ html { scrollbar-color: #4a3038 var(--bg); }
 .page-head h1 { font-size: clamp(2.3rem, 4.2vw, 3.7rem); }
 .plan-stack { display: grid; gap: 52px; }
 .plan-block { display: grid; gap: 18px; }
-.plan-head { margin-bottom: 0; align-items: flex-end; }
+.plan-head {
+  position: sticky;
+  top: var(--nav-h, 72px);
+  z-index: 18;
+  margin-bottom: 0;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  padding: 10px 0 12px;
+  background: linear-gradient(180deg, rgba(10, 6, 8, 0.94) 0%, rgba(23, 14, 19, 0.88) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 24px rgba(7, 4, 6, 0.28);
+}
+.plan-head .pill-link { flex: 0 0 auto; }
 .plan-copy { display: grid; gap: 6px; min-width: 0; }
 .plan-kicker {
   display: inline-flex;
@@ -1662,6 +1675,8 @@ textarea::placeholder { color: var(--muted); }
   .ad-grid-plata { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .plan-stack { gap: 40px; }
   .section-head { flex-wrap: wrap; }
+  .plan-head { flex-wrap: nowrap; gap: 12px; }
+  .plan-head h3 { font-size: clamp(1.7rem, 7.4vw, 2.15rem); }
   .recommend > .section-head h2 { font-size: clamp(1.9rem, 8vw, 2.4rem); }
   .filter-grid,
   .attrs,
