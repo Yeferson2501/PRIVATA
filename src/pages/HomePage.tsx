@@ -261,7 +261,16 @@ function PlanSection({
     <section className={`plan-block plan-${id}`} aria-labelledby={`plan-${id}`}>
       <div className="section-head plan-head">
         <div className="plan-copy">
-          <p className="plan-kicker">{kicker}</p>
+          <p className="plan-kicker">
+            {id === 'top' ? (
+              <>
+                <span className="boost-live-dot" aria-hidden="true" />
+                Boost activo · 30 min
+              </>
+            ) : (
+              kicker
+            )}
+          </p>
           <h3 id={`plan-${id}`}>{title}</h3>
         </div>
         {canExpand ? (

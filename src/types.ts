@@ -63,7 +63,7 @@ export type Review = {
 
 /**
  * Boost de visibilidad. Si `active` es true, el anuncio entra a la cola
- * **En el Top** sin salir de su plan (Diamante, Oro o Plata).
+ * **En el Top** durante 30 minutos, sin salir de su plan (Diamante, Oro o Plata).
  * La cola es FIFO: se ordena por `boostedAt` ascendente — el primero en
  * activar el boost aparece primero y es el primero en salir.
  */

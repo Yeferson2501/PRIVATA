@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CATALOG } from '../data/catalog'
+import { withLiveDemoBoosts } from '../lib/boost'
 import { readUserAds, writeUserAds } from '../lib/storage'
 import type { Ad } from '../types'
 
@@ -37,7 +38,8 @@ export function AdsProvider({ children }: { children: ReactNode }) {
     setUserAds((list) => list.filter((item) => item.id !== id))
   }, [])
 
-  const ads = useMemo(() => [...userAds, ...CATALOG], [userAds])
+  const demoAds = useMemo(() => withLiveDemoBoosts(CATALOG), [])
+  const ads = useMemo(() => [...userAds, ...demoAds], [userAds, demoAds])
   const value = useMemo(
     () => ({ userAds, ads, saveWarning, publish, remove }),
     [userAds, ads, saveWarning, publish, remove],

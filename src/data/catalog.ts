@@ -6,6 +6,8 @@ const at = (day: number) => Date.UTC(2026, 11, day, 12, 0, 0)
  * Perfiles ficticios de demostración. Ninguno corresponde a una persona real.
  * 15 anuncios por plan (Diamante, Oro, Plata). Quince de ellos tienen boost
  * activo y forman la cola FIFO de En el Top, ordenada por `boostedAt`.
+ * Al cargar la página, `withLiveDemoBoosts` recalcula esos `boostedAt` para
+ * que el contador de 30 minutos quede vivo dentro de 01:00–29:59.
  */
 export const CATALOG: Ad[] = [
   {
