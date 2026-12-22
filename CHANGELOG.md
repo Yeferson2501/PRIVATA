@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- En **En el Top**, cada tarjeta muestra las insignias `TOP` y el plan (`Diamante`, `Oro` o `Plata`). En Diamante, Oro, Plata, Explorar y el resto de vistas, la tarjeta muestra solo la insignia del plan, sin `TOP` ni el resaltado de boost.
 - El inicio abre con la sección **En el Top**: anuncios con boost activo, en cola FIFO (`boostedAt` ascendente). El boost no saca al anuncio de Diamante, Oro o Plata. Las tarjetas usan la grilla de Diamante, lucen la insignia `TOP` junto al plan y se despliegan de 4 a 15 con `Ver todos`.
 - El catálogo de demostración tiene 15 anuncios en Diamante, 15 en Oro y 15 en Plata. En la vista compacta se ven 4, 5 y 6 tarjetas; `Ver todos` despliega las 15 de cada sección.
 - En el inicio, `Ver todos` de Diamante, Oro y Plata despliega más tarjetas de esa sección en la misma página y pasa a `Ver menos`. El botón general junto a `Anuncios por plan` abre o cierra las tres secciones a la vez.
