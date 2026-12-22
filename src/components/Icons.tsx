@@ -16,6 +16,11 @@ type Name =
   | 'menu'
   | 'grid'
   | 'comment'
+  | 'lock'
+  | 'bookmark'
+  | 'send'
+  | 'camera'
+  | 'feed'
 
 const PATHS: Record<Name, ReactNode> = {
   search: <path d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm9.5 1.5-4.8-4.8" />,
@@ -72,10 +77,35 @@ const PATHS: Record<Name, ReactNode> = {
     </>
   ),
   comment: <path d="M5 6.5h14v9.2H9.2L5 19.2V6.5Z" />,
+  lock: (
+    <>
+      <rect x="5.5" y="11" width="13" height="9" rx="1.6" />
+      <path d="M8.2 11V8.2a3.8 3.8 0 0 1 7.6 0V11" />
+    </>
+  ),
+  bookmark: <path d="M7 4.5h10v15.2L12 16.2 7 19.7V4.5Z" />,
+  send: (
+    <>
+      <path d="M4.5 12 19.5 5.2 14.2 19.2 11.4 13.1 4.5 12Z" />
+      <path d="m11.4 13.1 8.1-7.9" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4.5 8.5h3.1l1.3-2h6.2l1.3 2H19.5v10H4.5v-10Z" />
+      <circle cx="12" cy="13.2" r="3.1" />
+    </>
+  ),
+  feed: (
+    <>
+      <rect x="4.5" y="4.5" width="15" height="6.2" rx="1.2" />
+      <rect x="4.5" y="13.3" width="15" height="6.2" rx="1.2" />
+    </>
+  ),
 }
 
 export function Icon({ name, size = 20, filled = false }: { name: Name; size?: number; filled?: boolean }) {
-  const solid = filled && (name === 'heart' || name === 'star')
+  const solid = filled && (name === 'heart' || name === 'star' || name === 'bookmark')
   return (
     <svg
       width={size}
