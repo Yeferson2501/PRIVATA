@@ -1,7 +1,9 @@
-import type { Ad, Review } from '../types'
+import type { Ad, PlanId, Review } from '../types'
 import { isTopBoosted } from './boost'
 import { asset, categoryLabel, cop, modalityLabel, planLabel, planOf, unitLabel } from './format'
 import { coverFor, type Cover } from './media'
+
+export const SET_UNLOCK_PRICE = 15000
 
 export type ProfilePost = {
   id: string
@@ -10,8 +12,11 @@ export type ProfilePost = {
   caption: string
   location: string
   dateLabel: string
+  timeLabel: string
   likes: number
   comments: number
+  exclusive: boolean
+  photoCount: number
 }
 
 export type ProfileHighlight = {
@@ -24,11 +29,17 @@ export type ProfileHighlight = {
 export type ModelProfile = {
   handle: string
   cover: Cover
+  banner: Cover
   posts: ProfilePost[]
   highlights: ProfileHighlight[]
   reviews: Review[]
   followers: number
   following: number
+  photoCount: number
+  exclusiveCount: number
+  presence: 'Disponible hoy' | 'En línea'
+  vipMonthly: number
+  vipBundle: number
 }
 
 const POOL = [
@@ -110,6 +121,29 @@ function extraReviews(ad: Ad): Review[] {
   return [pool[seed % pool.length], pool[(seed + 1) % pool.length]]
 }
 
+export function vipMonthlyFor(plan: PlanId) {
+  if (plan === 'diamante') return 85000
+  if (plan === 'oro') return 55000
+  return 35000
+}
+
+export function vipBundleFor(plan: PlanId) {
+  return Math.round(vipMonthlyFor(plan) * 3 * 0.8)
+}
+
+function timeLabelFor(when: Date, now = Date.now()) {
+  const hours = Math.max(1, Math.round((now - when.getTime()) / (60 * 60 * 1000)))
+  if (hours < 24) return hours === 1 ? 'Hace 1 hora' : `Hace ${hours} horas`
+  const days = Math.max(1, Math.round(hours / 24))
+  return days === 1 ? 'Hace 1 día' : `Hace ${days} días`
+}
+
+function presenceFor(ad: Ad): ModelProfile['presence'] {
+  const availability = (ad.availability || '').toLowerCase()
+  if (availability.includes('hoy')) return 'Disponible hoy'
+  return hash(ad.id) % 3 === 0 ? 'En línea' : 'Disponible hoy'
+}
+
 function postCaption(ad: Ad, index: number) {
   const lines = [
     ad.title,
@@ -128,13 +162,14 @@ function postCaption(ad: Ad, index: number) {
 export function profileFor(ad: Ad): ModelProfile {
   const seed = hash(ad.id)
   const cover = coverFor(ad)
-  const count = 6 + (seed % 4)
+  const count = 8 + (seed % 2)
   const created = Number.isFinite(ad.createdAt) ? ad.createdAt : Date.UTC(2026, 11, 12)
   const posts: ProfilePost[] = Array.from({ length: count }, (_, index) => {
     const fromPool = asset(pick(POOL, seed, index + 1))
     const src = index === 0 ? cover.src : fromPool
     const position = index === 0 ? cover.position : pick(FRAMES, seed, index)
     const when = new Date(created - index * 36 * 60 * 60 * 1000)
+    const exclusive = index >= 4
     return {
       id: `${ad.id}-post-${index + 1}`,
       src,
@@ -142,8 +177,11 @@ export function profileFor(ad: Ad): ModelProfile {
       caption: postCaption(ad, index),
       location: ad.coverage || ad.city,
       dateLabel: dateFormat.format(when),
+      timeLabel: timeLabelFor(when),
       likes: 18 + ((seed + index * 13) % 140),
       comments: 2 + ((seed + index * 7) % 16),
+      exclusive,
+      photoCount: exclusive ? 3 + ((seed + index) % 4) : 1,
     }
   })
 
@@ -158,13 +196,22 @@ export function profileFor(ad: Ad): ModelProfile {
     (isTopBoosted(ad) ? 70 : 0) +
     (seed % 40)
 
+  const plan = planOf(ad)
+  const exclusiveCount = posts.filter((item) => item.exclusive).length
+
   return {
     handle: handleFromName(ad.name || 'perfil'),
     cover,
+    banner: { src: cover.src, position: cover.position },
     posts,
     followers,
     following: 42 + (seed % 28),
     reviews,
+    photoCount: posts.length,
+    exclusiveCount,
+    presence: presenceFor(ad),
+    vipMonthly: vipMonthlyFor(plan),
+    vipBundle: vipBundleFor(plan),
     highlights: [
       {
         id: 'tarifas',
@@ -172,7 +219,7 @@ export function profileFor(ad: Ad): ModelProfile {
         title: 'Tarifa base',
         body: [
           `${cop(ad.price)} / ${unitLabel(ad.unit)}`,
-          `Plan ${planLabel(planOf(ad))}.`,
+          `Plan ${planLabel(plan)}.`,
           ad.demo ? 'Valor de demostración, sin cobro real.' : 'Tarifa publicada en este anuncio.',
         ],
       },
@@ -192,20 +239,7 @@ export function profileFor(ad: Ad): ModelProfile {
         id: 'servicios',
         label: 'Servicios',
         title: 'Categoría y modalidad',
-        body: [
-          categoryLabel(ad.category),
-          modalityLabel(ad.modality),
-          ad.title || 'Anuncio de compañía',
-        ],
-      },
-      {
-        id: 'resenas',
-        label: 'Reseñas',
-        title: ad.reviewCount > 0 ? `Calificación ${ad.rating.toFixed(1)}` : 'Reseñas',
-        body:
-          reviews.length > 0
-            ? reviews.slice(0, 2).map((item) => `${item.author}: ${item.text}`)
-            : ['Todavía no hay reseñas en esta ficha.'],
+        body: [categoryLabel(ad.category), modalityLabel(ad.modality), ad.title || 'Anuncio de compañía'],
       },
     ],
   }
