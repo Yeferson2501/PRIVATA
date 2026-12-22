@@ -49,20 +49,16 @@ export function AdCard({
   const cover = coverFor(ad)
   const age = ageFor(ad.id)
   const plan = planOf(ad)
-  const boosted = isTopBoosted(ad)
+  const onTop = surface === 'top'
+  const boosted = onTop && isTopBoosted(ad)
   const scale = DENSITY[density ?? 'diamante']
   const compact = density === 'plata' || density === 'oro'
-  const showPlan = surface === 'top'
   const tag = ad.demo
-    ? showPlan
-      ? `${age ? `${age} años` : '21+'} · ${planLabel(plan)} · ${categoryLabel(ad.category)} · Demo`
-      : density === 'plata'
-        ? boosted
-          ? `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)} · Demo`
-          : `${age ? `${age} años` : '21+'} · Demo`
-        : density === 'oro'
-          ? `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)}`
-          : `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)} · Demo`
+    ? density === 'plata'
+      ? `${age ? `${age} años` : '21+'} · Demo`
+      : density === 'oro'
+        ? `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)}`
+        : `${age ? `${age} años` : '21+'} · ${categoryLabel(ad.category)} · Demo`
     : compact
       ? 'Tu anuncio'
       : `${categoryLabel(ad.category)} · Tu anuncio`
@@ -118,16 +114,14 @@ export function AdCard({
       <Link className="portrait-link" to={`/anuncio/${ad.id}`} onClick={open}>
         <img className="portrait-img" src={cover.src} alt="" style={{ objectPosition: cover.position }} />
         <span className="price-pill">{cop(ad.price)}</span>
-        {boosted || showPlan ? (
-          <span className="card-badges">
-            {boosted ? (
-              <span className="badge-top" aria-label="Boost Top activo">
-                TOP
-              </span>
-            ) : null}
-            {showPlan ? <span className={`badge-plan badge-plan-${plan}`}>{planLabel(plan)}</span> : null}
-          </span>
-        ) : null}
+        <span className="card-badges">
+          {boosted ? (
+            <span className="badge-top" aria-label="Boost Top activo">
+              TOP
+            </span>
+          ) : null}
+          <span className={`badge-plan badge-plan-${plan}`}>{planLabel(plan)}</span>
+        </span>
         <span className="portrait-shade" aria-hidden="true" />
         <span className="portrait-copy">
           <span className="portrait-name">{ad.name}</span>
