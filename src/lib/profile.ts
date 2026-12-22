@@ -1,7 +1,7 @@
 import type { Ad, PlanId, Review } from '../types'
 import { isTopBoosted } from './boost'
 import { asset, categoryLabel, cop, modalityLabel, planLabel, planOf, unitLabel } from './format'
-import { coverFor, type Cover } from './media'
+import { type Cover } from './media'
 
 export const SET_UNLOCK_PRICE = 15000
 
@@ -42,20 +42,31 @@ export type ModelProfile = {
   vipBundle: number
 }
 
-const POOL = [
-  'hero.jpg',
-  'editorial/hotel.jpg',
-  'editorial/salon.jpg',
-  'editorial/costa.jpg',
-  'editorial/caribe.jpg',
-  'editorial/andes.jpg',
-  'editorial/cali.jpg',
-  'editorial/andina.jpg',
-  'editorial/poblado.jpg',
-  'hero/slide-1.webp',
-  'hero/slide-2.webp',
-  'hero/slide-3.webp',
-] as const
+const LOOKS: Cover[][] = [
+  [
+    { src: asset('hero.jpg'), position: '58% 16%' },
+    { src: asset('profile/a-face.jpg'), position: '50% 18%' },
+    { src: asset('profile/a-close.jpg'), position: '48% 22%' },
+    { src: asset('profile/a-body.jpg'), position: '50% 55%' },
+    { src: asset('profile/a-alt.jpg'), position: '50% 28%' },
+    { src: asset('profile/a-alt-face.jpg'), position: '50% 18%' },
+    { src: asset('profile/a-side.jpg'), position: '42% 30%' },
+    { src: asset('profile/a-mid.jpg'), position: '55% 28%' },
+    { src: asset('profile/a-alt-body.jpg'), position: '50% 40%' },
+  ],
+  [
+    { src: asset('profile/b-full.jpg'), position: '50% 22%' },
+    { src: asset('profile/b-face.jpg'), position: '50% 16%' },
+    { src: asset('profile/b-close.jpg'), position: '52% 20%' },
+    { src: asset('profile/b-body.jpg'), position: '50% 48%' },
+  ],
+  [
+    { src: asset('profile/c-full.jpg'), position: '62% 28%' },
+    { src: asset('profile/c-face.jpg'), position: '58% 18%' },
+    { src: asset('profile/c-close.jpg'), position: '55% 22%' },
+    { src: asset('profile/c-body.jpg'), position: '50% 50%' },
+  ],
+]
 
 const FRAMES = [
   '50% 22%',
@@ -144,6 +155,17 @@ function presenceFor(ad: Ad): ModelProfile['presence'] {
   return hash(ad.id) % 3 === 0 ? 'En línea' : 'Disponible hoy'
 }
 
+function lookFor(ad: Ad) {
+  if (ad.id === 'demo-valentina') return LOOKS[0]
+  if (ad.id === 'demo-sofia') return LOOKS[1]
+  if (ad.id === 'demo-mariana') return LOOKS[2]
+  return LOOKS[hash(ad.id) % LOOKS.length]
+}
+
+function portraitFor(ad: Ad): Cover {
+  return lookFor(ad)[0]
+}
+
 function postCaption(ad: Ad, index: number) {
   const lines = [
     ad.title,
@@ -161,13 +183,14 @@ function postCaption(ad: Ad, index: number) {
 
 export function profileFor(ad: Ad): ModelProfile {
   const seed = hash(ad.id)
-  const cover = coverFor(ad)
+  const look = lookFor(ad)
+  const cover = portraitFor(ad)
   const count = 8 + (seed % 2)
   const created = Number.isFinite(ad.createdAt) ? ad.createdAt : Date.UTC(2026, 11, 12)
   const posts: ProfilePost[] = Array.from({ length: count }, (_, index) => {
-    const fromPool = asset(pick(POOL, seed, index + 1))
-    const src = index === 0 ? cover.src : fromPool
-    const position = index === 0 ? cover.position : pick(FRAMES, seed, index)
+    const shot = look[index % look.length]
+    const src = shot.src
+    const position = index === 0 ? cover.position : shot.position || pick(FRAMES, seed, index)
     const when = new Date(created - index * 36 * 60 * 60 * 1000)
     const exclusive = index >= 4
     return {
@@ -199,10 +222,16 @@ export function profileFor(ad: Ad): ModelProfile {
   const plan = planOf(ad)
   const exclusiveCount = posts.filter((item) => item.exclusive).length
 
+  const face = look[1] ?? cover
   return {
     handle: handleFromName(ad.name || 'perfil'),
-    cover,
-    banner: { src: cover.src, position: cover.position },
+    cover: look === LOOKS[0] ? cover : face,
+    banner:
+      look === LOOKS[0]
+        ? { src: cover.src, position: '58% 18%' }
+        : look === LOOKS[1]
+          ? { src: look[0].src, position: '50% 4%' }
+          : { src: look[0].src, position: '72% 8%' },
     posts,
     followers,
     following: 42 + (seed % 28),
