@@ -11,6 +11,7 @@ import { DetailPage } from './pages/DetailPage'
 import { ExplorePage } from './pages/ExplorePage'
 import { HomePage } from './pages/HomePage'
 import { MinePage } from './pages/MinePage'
+import { ProfilePage } from './pages/ProfilePage'
 import { PublishPage } from './pages/PublishPage'
 
 function Shell() {
@@ -47,6 +48,7 @@ function Shell() {
           <Route path="/" element={<HomePage />} />
           <Route path="/explorar" element={<ExplorePage />} />
           <Route path="/anuncio/:id" element={<DetailPage />} />
+          <Route path="/perfil/:id" element={<ProfilePage />} />
           <Route path="/publicar" element={<PublishPage />} />
           <Route path="/mis-anuncios" element={<MinePage />} />
           <Route path="*" element={<Missing />} />
