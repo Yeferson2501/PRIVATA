@@ -1679,12 +1679,10 @@ textarea::placeholder { color: var(--muted); }
   grid-template-areas:
     "identity"
     "vip"
-    "highlights"
     "main";
 }
 .profile-identity { grid-area: identity; }
 .profile-vip { grid-area: vip; }
-.profile-highlights { grid-area: highlights; }
 .profile-main { grid-area: main; }
 .profile-identity {
   display: grid;
@@ -1848,46 +1846,6 @@ textarea::placeholder { color: var(--muted); }
   border-top: 1px solid var(--line);
 }
 .vip-booking-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.profile-highlights {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  padding: 4px 2px 8px;
-  scrollbar-width: thin;
-  scroll-margin-top: calc(var(--nav-h) + 12px);
-  grid-area: highlights;
-}
-.profile-highlight {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  min-width: 76px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-soft);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-.profile-highlight-ring {
-  display: grid;
-  place-items: center;
-  width: 68px;
-  height: 68px;
-  padding: 3px;
-  border-radius: 50%;
-}
-.profile-highlight-ring span {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: var(--surface-elevated);
-  color: var(--text);
-  font-family: var(--display);
-  font-size: 1.4rem;
-}
 .profile-main { display: grid; gap: 18px; min-width: 0; grid-area: main; }
 .profile-tabs {
   display: grid;
@@ -2093,7 +2051,6 @@ textarea::placeholder { color: var(--muted); }
     grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
     grid-template-areas:
       "identity identity"
-      "highlights highlights"
       "main vip";
     align-items: start;
     column-gap: 28px;

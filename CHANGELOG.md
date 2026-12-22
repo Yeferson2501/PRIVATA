@@ -2,8 +2,9 @@
 
 ## [Unreleased]
 
-- El perfil `/perfil/:id` combina la portada panorámica, la suscripción VIP de demostración y el feed con publicaciones públicas y exclusivas bloqueadas, junto con los destacados circulares y la galería en cuadrícula. La suscripción y los desbloqueos se guardan en este navegador y no hay cobro real.
-- En la ficha de cada anuncio, junto al nombre, hay un botón **Ver perfil** que abre `/perfil/:id`. El perfil usa una cabecera editorial tipo Instagram: avatar con aro según el plan, handle, métricas, destacados, cuadrícula de publicaciones, anuncios y reseñas.
+- El perfil `/perfil/:id` ya no muestra las historias destacadas circulares (`Tarifas`, `Zona`, `Disponibilidad`, `Servicios`). La cabecera y la bio quedan junto a las pestañas Feed, Galería, Anuncios y Reseñas.
+- El perfil `/perfil/:id` combina la portada panorámica, la suscripción VIP de demostración y el feed con publicaciones públicas y exclusivas bloqueadas, junto con la galería en cuadrícula. La suscripción y los desbloqueos se guardan en este navegador y no hay cobro real.
+- En la ficha de cada anuncio, junto al nombre, hay un botón **Ver perfil** que abre `/perfil/:id`. El perfil usa una cabecera editorial tipo Instagram: avatar con aro según el plan, handle, métricas, cuadrícula de publicaciones, anuncios y reseñas.
 - Las tarjetas se distinguen por plan: Plata neutra, Oro con borde y brillo dorado, Diamante con bisel cristal blanco-azulado y destello al pasar el cursor. **En el Top** usa el marco rosa-coral del logo, un pulso sutil y un contador `MM:SS` en vivo del boost de 30 minutos.
 - En **En el Top**, cada tarjeta muestra las insignias `TOP` y el plan (`Diamante`, `Oro` o `Plata`). En Diamante, Oro, Plata, Explorar y el resto de vistas, la tarjeta muestra solo la insignia del plan, sin `TOP` ni el resaltado de boost.
 - El inicio abre con la sección **En el Top**: anuncios con boost activo, en cola FIFO (`boostedAt` ascendente). El boost no saca al anuncio de Diamante, Oro o Plata. Las tarjetas usan la grilla de Diamante, lucen la insignia `TOP` junto al plan y se despliegan de 4 a 15 con `Ver todos`.

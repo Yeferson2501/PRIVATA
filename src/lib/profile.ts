@@ -19,19 +19,11 @@ export type ProfilePost = {
   photoCount: number
 }
 
-export type ProfileHighlight = {
-  id: string
-  label: string
-  title: string
-  body: string[]
-}
-
 export type ModelProfile = {
   handle: string
   cover: Cover
   banner: Cover
   posts: ProfilePost[]
-  highlights: ProfileHighlight[]
   reviews: Review[]
   followers: number
   following: number
@@ -241,35 +233,5 @@ export function profileFor(ad: Ad): ModelProfile {
     presence: presenceFor(ad),
     vipMonthly: vipMonthlyFor(plan),
     vipBundle: vipBundleFor(plan),
-    highlights: [
-      {
-        id: 'tarifas',
-        label: 'Tarifas',
-        title: 'Tarifa base',
-        body: [
-          `${cop(ad.price)} / ${unitLabel(ad.unit)}`,
-          `Plan ${planLabel(plan)}.`,
-          ad.demo ? 'Valor de demostración, sin cobro real.' : 'Tarifa publicada en este anuncio.',
-        ],
-      },
-      {
-        id: 'zona',
-        label: 'Zona',
-        title: 'Ciudad y cobertura',
-        body: [ad.city || 'Ciudad por confirmar', ad.coverage || 'Cobertura por confirmar'],
-      },
-      {
-        id: 'disponibilidad',
-        label: 'Disponibilidad',
-        title: 'Horario',
-        body: [ad.availability || 'Disponibilidad con cita previa.', `Modalidad: ${modalityLabel(ad.modality)}.`],
-      },
-      {
-        id: 'servicios',
-        label: 'Servicios',
-        title: 'Categoría y modalidad',
-        body: [categoryLabel(ad.category), modalityLabel(ad.modality), ad.title || 'Anuncio de compañía'],
-      },
-    ],
   }
 }

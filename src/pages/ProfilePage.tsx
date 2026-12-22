@@ -17,7 +17,7 @@ import {
   unitLabel,
 } from '../lib/format'
 import { ageFor } from '../lib/media'
-import { profileFor, SET_UNLOCK_PRICE, type ProfileHighlight, type ProfilePost } from '../lib/profile'
+import { profileFor, SET_UNLOCK_PRICE, type ProfilePost } from '../lib/profile'
 import {
   canViewExclusive,
   clearUnlocksFor,
@@ -71,19 +71,16 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
   const age = ageFor(ad.id)
   const href = contactHref(ad)
   const titleId = useId()
-  const highlightTitleId = useId()
   const postTitleId = useId()
   const detailTitleId = useId()
   const [tab, setTab] = useState<TabId>('feed')
   const [contactOpen, setContactOpen] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
-  const [highlight, setHighlight] = useState<ProfileHighlight | null>(null)
   const [post, setPost] = useState<ProfilePost | null>(null)
   const [following, setFollowing] = useState(() => isFollowing(ad.id))
   const [vip, setVipState] = useState(() => isVip(ad.id))
   const [unlockTick, setUnlockTick] = useState(0)
   const closeContact = useCallback(() => setContactOpen(false), [])
-  const closeHighlight = useCallback(() => setHighlight(null), [])
   const closePost = useCallback(() => setPost(null), [])
   const closeDetail = useCallback(() => setDetailOpen(false), [])
 
@@ -92,7 +89,6 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
     setVipState(isVip(ad.id))
     setTab('feed')
     setPost(null)
-    setHighlight(null)
     setContactOpen(false)
     setDetailOpen(false)
   }, [ad.id])
@@ -217,23 +213,6 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
             onContact={() => setContactOpen(true)}
           />
         </aside>
-
-        <section className="profile-highlights" aria-label="Destacados">
-          {profile.highlights.map((item) => (
-            <button
-              key={item.id}
-              className="profile-highlight"
-              type="button"
-              onClick={() => setHighlight(item)}
-              aria-label={`Ver ${item.label}`}
-            >
-              <span className={`profile-highlight-ring profile-ring-${plan}`}>
-                <span>{item.label.slice(0, 1)}</span>
-              </span>
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </section>
 
         <div className="profile-main">
           <div className="profile-tabs" role="tablist" aria-label="Contenido del perfil">
@@ -364,13 +343,6 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
             Enviar detalle es una simulación de demostración. No se envía dinero, no hay pasarela de pago y nadie recibe
             un aviso.
           </p>
-        </InfoDialog>
-      ) : null}
-      {highlight ? (
-        <InfoDialog title={highlight.title} titleId={highlightTitleId} onClose={closeHighlight}>
-          {highlight.body.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
         </InfoDialog>
       ) : null}
       {post ? (
