@@ -22,7 +22,10 @@ export function Header() {
   const location = useLocation()
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > window.innerHeight * 0.3)
+    const onScroll = () => {
+      const inner = location.pathname !== '/'
+      setSolid(inner || window.scrollY > window.innerHeight * 0.3)
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
@@ -30,7 +33,7 @@ export function Header() {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
-  }, [])
+  }, [location.pathname])
 
   useEffect(() => {
     setOpen(false)

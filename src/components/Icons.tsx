@@ -1,6 +1,21 @@
 import type { ReactNode } from 'react'
 
-type Name = 'search' | 'chevron' | 'star' | 'close' | 'plus' | 'trash' | 'pin' | 'clock' | 'home' | 'user' | 'heart' | 'arrow' | 'menu'
+type Name =
+  | 'search'
+  | 'chevron'
+  | 'star'
+  | 'close'
+  | 'plus'
+  | 'trash'
+  | 'pin'
+  | 'clock'
+  | 'home'
+  | 'user'
+  | 'heart'
+  | 'arrow'
+  | 'menu'
+  | 'grid'
+  | 'comment'
 
 const PATHS: Record<Name, ReactNode> = {
   search: <path d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm9.5 1.5-4.8-4.8" />,
@@ -48,6 +63,15 @@ const PATHS: Record<Name, ReactNode> = {
       <path d="M8 16h11" />
     </>
   ),
+  grid: (
+    <>
+      <rect x="4" y="4" width="6.2" height="6.2" rx="1" />
+      <rect x="13.8" y="4" width="6.2" height="6.2" rx="1" />
+      <rect x="4" y="13.8" width="6.2" height="6.2" rx="1" />
+      <rect x="13.8" y="13.8" width="6.2" height="6.2" rx="1" />
+    </>
+  ),
+  comment: <path d="M5 6.5h14v9.2H9.2L5 19.2V6.5Z" />,
 }
 
 export function Icon({ name, size = 20, filled = false }: { name: Name; size?: number; filled?: boolean }) {
