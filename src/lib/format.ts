@@ -127,6 +127,15 @@ export function contactHref(ad: Pick<Ad, 'demo' | 'contact' | 'contactKind'>) {
   return `mailto:${ad.contact.trim()}`
 }
 
+/** Enlace directo solo si el anuncio es real y publicó ese canal. */
+export function channelHref(
+  ad: Pick<Ad, 'demo' | 'contact' | 'contactKind'>,
+  channel: 'whatsapp' | 'telegram',
+) {
+  if (ad.contactKind !== channel) return null
+  return contactHref(ad)
+}
+
 export function countLabel(total: number) {
   if (total === 0) return 'Ningún anuncio'
   if (total === 1) return '1 anuncio'

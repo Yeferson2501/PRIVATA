@@ -1,4 +1,3 @@
-const FOLLOWS_KEY = 'privata.follows.v1'
 const LIKES_KEY = 'privata.post-likes.v1'
 const SAVES_KEY = 'privata.post-saves.v1'
 const VIP_KEY = 'privata.vip.v1'
@@ -23,21 +22,6 @@ function writeIds(key: string, ids: string[]) {
   } catch {
     return false
   }
-}
-
-export function readFollows() {
-  return readIds(FOLLOWS_KEY)
-}
-
-export function isFollowing(id: string) {
-  return readFollows().includes(id)
-}
-
-export function toggleFollow(id: string) {
-  const current = readFollows()
-  const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
-  writeIds(FOLLOWS_KEY, next)
-  return next.includes(id)
 }
 
 export function readLikes() {

@@ -2,32 +2,29 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNod
 import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import { AdGrid } from '../components/AdCard'
-import { ContactDialog } from '../components/ContactDialog'
 import { Icon } from '../components/Icons'
 import { useAds } from '../context/AdsContext'
 import { isTopBoosted } from '../lib/boost'
 import {
   categoryLabel,
-  contactHref,
+  channelHref,
+  contactLabel,
   cop,
   modalityLabel,
   planLabel,
   planOf,
-  ratingText,
   unitLabel,
 } from '../lib/format'
 import { ageFor } from '../lib/media'
-import { profileFor, SET_UNLOCK_PRICE, type ProfilePost } from '../lib/profile'
+import { profileFor, SET_UNLOCK_PRICE, type ProfilePost, type ProfileService } from '../lib/profile'
 import {
   canViewExclusive,
   clearUnlocksFor,
-  isFollowing,
   isLiked,
   isSaved,
   isUnlocked,
   isVip,
   setVip,
-  toggleFollow,
   toggleLike,
   toggleSave,
   unlockPost,
@@ -35,7 +32,8 @@ import {
 import { useTitle } from '../lib/title'
 import type { Ad } from '../types'
 
-type TabId = 'feed' | 'galeria' | 'anuncios' | 'resenas'
+type TabId = 'feed' | 'galeria' | 'anuncios' | 'servicios'
+type ChannelId = 'whatsapp' | 'telegram'
 
 export function ProfilePage() {
   const { id } = useParams()
@@ -69,31 +67,25 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
   const plan = planOf(ad)
   const boosted = isTopBoosted(ad)
   const age = ageFor(ad.id)
-  const href = contactHref(ad)
-  const titleId = useId()
+  const whatsappHref = channelHref(ad, 'whatsapp')
+  const telegramHref = channelHref(ad, 'telegram')
   const postTitleId = useId()
-  const detailTitleId = useId()
+  const channelTitleId = useId()
   const [tab, setTab] = useState<TabId>('feed')
-  const [contactOpen, setContactOpen] = useState(false)
-  const [detailOpen, setDetailOpen] = useState(false)
+  const [channel, setChannel] = useState<ChannelId | null>(null)
   const [post, setPost] = useState<ProfilePost | null>(null)
-  const [following, setFollowing] = useState(() => isFollowing(ad.id))
   const [vip, setVipState] = useState(() => isVip(ad.id))
   const [unlockTick, setUnlockTick] = useState(0)
-  const closeContact = useCallback(() => setContactOpen(false), [])
+  const closeChannel = useCallback(() => setChannel(null), [])
   const closePost = useCallback(() => setPost(null), [])
-  const closeDetail = useCallback(() => setDetailOpen(false), [])
 
   useEffect(() => {
-    setFollowing(isFollowing(ad.id))
     setVipState(isVip(ad.id))
     setTab('feed')
     setPost(null)
-    setContactOpen(false)
-    setDetailOpen(false)
+    setChannel(null)
   }, [ad.id])
 
-  const ratingLabel = ad.reviewCount > 0 ? `★ ${ratingText(ad.rating)}` : 'Sin reseñas'
   const unlocked = (item: ProfilePost) => !item.exclusive || canViewExclusive(ad.id, item.id)
 
   function activateVip() {
@@ -119,6 +111,10 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
     setPost(item)
   }
 
+  function openUnavailable(next: ChannelId) {
+    setChannel(next)
+  }
+
   return (
     <div className={`profile-page profile-page-${plan}${boosted ? ' is-top' : ''}${vip ? ' is-vip' : ''}`}>
       <section className={`profile-banner profile-banner-${plan}${boosted ? ' is-top' : ''}`} aria-label="Portada">
@@ -135,12 +131,14 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
           </Link>
           <p className="profile-banner-stats">
             <span>
-              <Icon name="camera" size={14} /> {profile.photoCount} fotos
+              <Icon name="camera" size={14} /> {profile.photoCount} publicaciones
             </span>
             <span>
               <Icon name="lock" size={14} /> {profile.exclusiveCount} exclusivos
             </span>
-            <span>{ratingLabel}</span>
+            <span>
+              <Icon name="services" size={14} /> {profile.services.length} servicios
+            </span>
           </p>
         </div>
       </section>
@@ -173,20 +171,8 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
               <span className="badge profile-presence">{profile.presence}</span>
             </p>
             <div className="profile-actions">
-              <button
-                className={following ? 'btn btn-ghost is-following' : 'btn btn-ghost'}
-                type="button"
-                aria-pressed={following}
-                onClick={() => setFollowing(toggleFollow(ad.id))}
-              >
-                {following ? 'Siguiendo' : 'Seguir'}
-              </button>
-              <button className="btn btn-primary" type="button" onClick={() => setContactOpen(true)}>
-                Contactar
-              </button>
-              <button className="btn btn-ghost" type="button" onClick={() => setDetailOpen(true)}>
-                Enviar detalle
-              </button>
+              <ChannelButton channel="whatsapp" href={whatsappHref} onUnavailable={() => openUnavailable('whatsapp')} />
+              <ChannelButton channel="telegram" href={telegramHref} onUnavailable={() => openUnavailable('telegram')} />
             </div>
             <div className="profile-bio">
               <p>{ad.description}</p>
@@ -208,9 +194,11 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
             bundle={profile.vipBundle}
             exclusiveCount={profile.exclusiveCount}
             vip={vip}
+            whatsappHref={whatsappHref}
+            telegramHref={telegramHref}
             onSubscribe={activateVip}
             onLeave={leaveVip}
-            onContact={() => setContactOpen(true)}
+            onUnavailable={openUnavailable}
           />
         </aside>
 
@@ -219,7 +207,7 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
             <TabButton id="feed" current={tab} onSelect={setTab} icon="feed" label="Feed" />
             <TabButton id="galeria" current={tab} onSelect={setTab} icon="grid" label="Galería" />
             <TabButton id="anuncios" current={tab} onSelect={setTab} icon="user" label="Anuncios" />
-            <TabButton id="resenas" current={tab} onSelect={setTab} icon="star" label="Reseñas" />
+            <TabButton id="servicios" current={tab} onSelect={setTab} icon="services" label="Servicios" />
           </div>
 
           {tab === 'feed' ? (
@@ -241,7 +229,6 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
                   onOpen={() => openPost(item)}
                   onSubscribe={activateVip}
                   onUnlock={() => unlockOne(item)}
-                  onDetail={() => setDetailOpen(true)}
                 />
               ))}
             </div>
@@ -287,80 +274,129 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
             </div>
           ) : null}
 
-          {tab === 'resenas' ? (
-            <div className="profile-info" role="tabpanel" aria-label="Reseñas e información">
-              <section>
-                <h2>Reseñas</h2>
-                {profile.reviews.length > 0 ? (
-                  <ul className="profile-reviews">
-                    {profile.reviews.map((item) => (
-                      <li key={`${item.author}-${item.text}`}>
-                        <figure className="review">
-                          <figcaption>
-                            {item.author} · {ratingText(item.score)} de 5
-                            {ad.demo ? ' · Ejemplo' : ''}
-                          </figcaption>
-                          <blockquote>{item.text}</blockquote>
-                        </figure>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="meta">Todavía no hay reseñas. En esta versión solo el catálogo de demostración trae ejemplos.</p>
-                )}
-              </section>
-              <section>
-                <h2>Información</h2>
-                <dl className="attrs">
-                  {[
-                    ['Categoría', categoryLabel(ad.category)],
-                    ['Ciudad', ad.city],
-                    ['Modalidad', modalityLabel(ad.modality)],
-                    ['Cobertura', ad.coverage || 'Por confirmar'],
-                    ['Disponibilidad', ad.availability || 'Con cita previa'],
-                    ['Plan', planLabel(plan)],
-                    ['Tarifa', `${cop(ad.price)} / ${unitLabel(ad.unit)}`],
-                    ['Suscripción VIP', `${cop(profile.vipMonthly)} / mes · demostración`],
-                    ['Boost', boosted ? 'En el Top · activo' : 'Sin boost activo'],
-                    ['Estado', ad.demo ? 'Demostración' : 'Tu anuncio'],
-                  ].map(([label, value]) => (
-                    <div className="attr" key={label}>
-                      <dt>{label}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            </div>
+          {tab === 'servicios' ? (
+            <ServicesPanel ad={ad} plan={plan} boosted={boosted} services={profile.services} />
           ) : null}
         </div>
       </div>
 
-      {contactOpen ? <ContactDialog ad={ad} href={href} preview={false} titleId={titleId} onClose={closeContact} /> : null}
-      {detailOpen ? (
-        <InfoDialog title="Enviar detalle" titleId={detailTitleId} onClose={closeDetail}>
-          <p>
-            Enviar detalle es una simulación de demostración. No se envía dinero, no hay pasarela de pago y nadie recibe
-            un aviso.
-          </p>
-        </InfoDialog>
+      {channel ? (
+        <ChannelDialog ad={ad} channel={channel} titleId={channelTitleId} onClose={closeChannel} />
       ) : null}
-      {post ? (
-        <PostDialog
-          ad={ad}
-          post={post}
-          titleId={postTitleId}
-          onClose={closePost}
-          onContact={() => {
-            setPost(null)
-            setContactOpen(true)
-          }}
-          onDetail={() => {
-            setPost(null)
-            setDetailOpen(true)
-          }}
-        />
-      ) : null}
+      {post ? <PostDialog ad={ad} post={post} titleId={postTitleId} onClose={closePost} /> : null}
+    </div>
+  )
+}
+
+function channelLabel(channel: ChannelId) {
+  return channel === 'whatsapp' ? 'WhatsApp' : 'Telegram'
+}
+
+function ChannelButton({
+  channel,
+  href,
+  onUnavailable,
+}: {
+  channel: ChannelId
+  href: string | null
+  onUnavailable: () => void
+}) {
+  const label = channelLabel(channel)
+  const className = `btn btn-channel btn-${channel}`
+  if (href) {
+    return (
+      <a className={className} href={href} target="_blank" rel="noreferrer">
+        <Icon name={channel} size={18} />
+        {label}
+      </a>
+    )
+  }
+  return (
+    <button className={className} type="button" onClick={onUnavailable}>
+      <Icon name={channel} size={18} />
+      {label}
+    </button>
+  )
+}
+
+function ChannelDialog({
+  ad,
+  channel,
+  titleId,
+  onClose,
+}: {
+  ad: Ad
+  channel: ChannelId
+  titleId: string
+  onClose: () => void
+}) {
+  const label = channelLabel(channel)
+  const title = ad.demo ? 'Perfil de demostración' : `${label} no está configurado`
+  return (
+    <InfoDialog title={title} titleId={titleId} onClose={onClose}>
+      {ad.demo ? (
+        <p>
+          {ad.name} es un perfil de demostración. El botón de {label} no abre un chat real ni comparte tus datos.
+        </p>
+      ) : (
+        <p>
+          Este anuncio publica el contacto por {contactLabel(ad.contactKind)}. El botón de {label} no abre un chat real
+          ni comparte tus datos.
+        </p>
+      )}
+    </InfoDialog>
+  )
+}
+
+function ServicesPanel({
+  ad,
+  plan,
+  boosted,
+  services,
+}: {
+  ad: Ad
+  plan: ReturnType<typeof planOf>
+  boosted: boolean
+  services: ProfileService[]
+}) {
+  return (
+    <div className="profile-services" role="tabpanel" aria-label="Servicios">
+      <section>
+        <h2>Servicios</h2>
+        <p className="profile-services-lead">
+          Experiencias incluidas según la categoría y la modalidad de este anuncio. Tarifas, horarios y cobertura salen
+          de la ficha publicada.
+        </p>
+        <ul className="service-list">
+          {services.map((item) => (
+            <li key={item.title} className="service-card">
+              <h3>{item.title}</h3>
+              <p>{item.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>Ficha del anuncio</h2>
+        <dl className="attrs">
+          {[
+            ['Tarifa', `${cop(ad.price)} / ${unitLabel(ad.unit)}`],
+            ['Modalidad', modalityLabel(ad.modality)],
+            ['Disponibilidad', ad.availability || 'Con cita previa'],
+            ['Ciudad', ad.city],
+            ['Cobertura', ad.coverage || 'Por confirmar'],
+            ['Categoría', categoryLabel(ad.category)],
+            ['Plan', planLabel(plan)],
+            ['Boost', boosted ? 'En el Top · activo' : 'Sin boost activo'],
+            ['Estado', ad.demo ? 'Demostración' : 'Tu anuncio'],
+          ].map(([label, value]) => (
+            <div className="attr" key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </div>
   )
 }
@@ -371,18 +407,22 @@ function VipCard({
   bundle,
   exclusiveCount,
   vip,
+  whatsappHref,
+  telegramHref,
   onSubscribe,
   onLeave,
-  onContact,
+  onUnavailable,
 }: {
   ad: Ad
   monthly: number
   bundle: number
   exclusiveCount: number
   vip: boolean
+  whatsappHref: string | null
+  telegramHref: string | null
   onSubscribe: () => void
   onLeave: () => void
-  onContact: () => void
+  onUnavailable: (channel: ChannelId) => void
 }) {
   return (
     <div className="vip-card">
@@ -416,15 +456,14 @@ function VipCard({
       )}
       <p className="meta">Simulación visual. No hay cobro real ni pasarela de pago.</p>
       <div className="vip-booking">
-        <p className="vip-kicker">Reserva presencial</p>
+        <p className="vip-kicker">Reserva</p>
         <p className="profile-rate">
           {cop(ad.price)} <span>/ {unitLabel(ad.unit)}</span>
         </p>
         <p className="meta">Anuncio activo · {ad.availability || 'Con cita previa'}</p>
         <div className="vip-booking-actions">
-          <button className="btn btn-primary" type="button" onClick={onContact}>
-            Contactar
-          </button>
+          <ChannelButton channel="whatsapp" href={whatsappHref} onUnavailable={() => onUnavailable('whatsapp')} />
+          <ChannelButton channel="telegram" href={telegramHref} onUnavailable={() => onUnavailable('telegram')} />
           <Link className="btn btn-ghost" to={`/anuncio/${ad.id}`}>
             Ver ficha del anuncio
           </Link>
@@ -445,7 +484,6 @@ function FeedCard({
   onOpen,
   onSubscribe,
   onUnlock,
-  onDetail,
 }: {
   ad: Ad
   handle: string
@@ -457,7 +495,6 @@ function FeedCard({
   onOpen: () => void
   onSubscribe: () => void
   onUnlock: () => void
-  onDetail: () => void
 }) {
   const [liked, setLiked] = useState(() => isLiked(post.id))
   const [saved, setSaved] = useState(() => isSaved(post.id))
@@ -524,10 +561,6 @@ function FeedCard({
           <Icon name="bookmark" size={18} filled={saved} />
           {saved ? 'Guardado' : 'Guardar'}
         </button>
-        <button className="feed-action" type="button" onClick={onDetail}>
-          <Icon name="send" size={18} />
-          Enviar detalle
-        </button>
       </div>
       {vip && post.exclusive ? <p className="feed-vip-note">Desbloqueado con la vista VIP de demostración.</p> : null}
       {!vip && post.exclusive && isUnlocked(post.id) ? (
@@ -547,7 +580,7 @@ function TabButton({
   id: TabId
   current: TabId
   onSelect: (id: TabId) => void
-  icon: 'feed' | 'grid' | 'user' | 'star'
+  icon: 'feed' | 'grid' | 'user' | 'services'
   label: string
 }) {
   const selected = current === id
@@ -596,7 +629,7 @@ function InfoDialog({
         </div>
         {children}
         <button className="btn btn-ghost" type="button" onClick={onClose}>
-          Cerrar
+          Entendido
         </button>
       </div>
     </div>,
@@ -609,15 +642,11 @@ function PostDialog({
   post,
   titleId,
   onClose,
-  onContact,
-  onDetail,
 }: {
   ad: Ad
   post: ProfilePost
   titleId: string
   onClose: () => void
-  onContact: () => void
-  onDetail: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [liked, setLiked] = useState(() => isLiked(post.id))
@@ -674,15 +703,9 @@ function PostDialog({
               <Icon name="bookmark" size={18} filled={saved} />
               {saved ? 'Guardado' : 'Guardar'}
             </button>
-            <button className="btn btn-ghost" type="button" onClick={onDetail}>
-              Enviar detalle
-            </button>
             <Link className="btn btn-ghost" to={`/anuncio/${ad.id}`}>
               Ver anuncio
             </Link>
-            <button className="btn btn-primary" type="button" onClick={onContact}>
-              Contactar
-            </button>
           </div>
         </div>
       </div>
