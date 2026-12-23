@@ -1,5 +1,6 @@
 import type { Ad, Filters, SortId } from '../types'
 import { categoryLabel, isCategory, isCity, isModality, isPlan, planLabel, planOf } from './format'
+import { adMatchesTags, clampSearchTags, parseTagMode, parseTagParam, tagHaystack } from './tags'
 
 const SORTS = new Set<SortId>(['recientes', 'precio-asc', 'precio-desc', 'calificacion'])
 
@@ -27,6 +28,8 @@ export function parseFilters(params: URLSearchParams): Filters {
     max: parseMoney(params.get('max')),
     sort: SORTS.has(sort as SortId) ? (sort as SortId) : 'recientes',
     today: params.get('hoy') === '1',
+    tags: parseTagParam(params.get('etiquetas')),
+    tagMode: parseTagMode(params.get('etiquetas-modo')),
   }
 }
 
@@ -41,6 +44,9 @@ export function filtersToParams(filters: Filters) {
   if (filters.max != null) params.set('max', String(filters.max))
   if (filters.sort !== 'recientes') params.set('orden', filters.sort)
   if (filters.today) params.set('hoy', '1')
+  const tags = clampSearchTags(filters.tags)
+  if (tags.length > 0) params.set('etiquetas', tags.join(','))
+  if (tags.length > 0 && filters.tagMode === 'cualquiera') params.set('etiquetas-modo', 'cualquiera')
   return params
 }
 
@@ -58,7 +64,8 @@ export function hasActiveFilters(filters: Filters) {
       filters.min != null ||
       filters.max != null ||
       filters.sort !== 'recientes' ||
-      filters.today,
+      filters.today ||
+      filters.tags.length > 0,
   )
 }
 
@@ -97,6 +104,7 @@ export function applyFilters(ads: Ad[], filters: Filters) {
   const query = normalize(filters.q.trim())
   const min = priceInvalid(filters) ? null : filters.min
   const max = priceInvalid(filters) ? null : filters.max
+  const tags = clampSearchTags(filters.tags)
   const list = ads.filter((ad) => {
     if (filters.category && ad.category !== filters.category) return false
     if (filters.city && ad.city !== filters.city) return false
@@ -105,11 +113,19 @@ export function applyFilters(ads: Ad[], filters: Filters) {
     if (min != null && ad.price < min) return false
     if (max != null && ad.price > max) return false
     if (filters.today && !availableToday(ad.availability)) return false
+    if (!adMatchesTags(ad, tags, filters.tagMode)) return false
     if (!query) return true
     const haystack = normalize(
-      [ad.name, ad.title, ad.description, ad.city, ad.coverage, categoryLabel(ad.category), planLabel(planOf(ad))].join(
-        ' ',
-      ),
+      [
+        ad.name,
+        ad.title,
+        ad.description,
+        ad.city,
+        ad.coverage,
+        categoryLabel(ad.category),
+        planLabel(planOf(ad)),
+        tagHaystack(ad),
+      ].join(' '),
     )
     return haystack.includes(query)
   })

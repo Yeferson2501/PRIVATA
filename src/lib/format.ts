@@ -4,6 +4,7 @@ import {
   CONTACT_KINDS,
   MODALITIES,
   PLANS,
+  RETIRED_CATEGORIES,
   UNITS,
   type Ad,
   type CategoryId,
@@ -64,6 +65,17 @@ export function planKicker(id: string) {
 
 export function isCategory(id: string): id is CategoryId {
   return CATEGORIES.some((item) => item.id === id)
+}
+
+export function isRetiredCategory(id: string) {
+  return (RETIRED_CATEGORIES as readonly string[]).includes(id)
+}
+
+/** Categorías vigentes se conservan. Las retiradas pasan a Escorts. */
+export function migrateCategory(id: string): CategoryId | null {
+  if (isCategory(id)) return id
+  if (isRetiredCategory(id)) return 'escorts'
+  return null
 }
 
 export function isCity(id: string): id is City {

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Las categorías pasan a **Todas**, **Escorts**, **Gigólos**, **Trans** y **Masajes**. Los anuncios de Acompañantes, Modelos, Influencers y Chicas VIP, incluidos los guardados en el navegador, se migran para no quedar con una categoría inválida.
+- El panel de filtros de Explorar ya no incluye Disponibilidad. En su lugar hay **Etiquetas**: buscador con sugerencias, chips más usados, Ver más agrupado, coincidencia de todas o Cualquiera, y un máximo de 5 etiquetas.
 - En `/perfil/:id`, la cabecera y la tarjeta VIP muestran **WhatsApp** y **Telegram**. Si el anuncio es real y publicó ese canal, el botón abre `wa.me` o `t.me`. En perfiles de demostración, o si el canal no está configurado, un diálogo indica que no se abre un chat real ni se comparten datos.
 - La pestaña del perfil se llama **Servicios**: lista de experiencias según categoría y modalidad, más tarifa, modalidad, disponibilidad, ciudad, cobertura, plan y boost. Las métricas de la portada muestran publicaciones, exclusivos y servicios.
 - El perfil `/perfil/:id` ya no muestra las historias destacadas circulares (`Tarifas`, `Zona`, `Disponibilidad`, `Servicios`). La cabecera y la bio quedan junto a las pestañas Feed, Galería, Anuncios y Servicios.

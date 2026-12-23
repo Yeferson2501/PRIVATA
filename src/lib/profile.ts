@@ -114,7 +114,7 @@ const CATEGORY_SERVICES: Record<CategoryId, ProfileService[]> = {
       detail: 'Presencia discreta en encuentros públicos, con zona y horario confirmados antes de salir.',
     },
   ],
-  acompanantes: [
+  gigolos: [
     {
       title: 'Acompañamiento para cenas, copas y eventos',
       detail: 'Planes sociales con cita previa, trato claro y puntualidad.',
@@ -124,17 +124,7 @@ const CATEGORY_SERVICES: Record<CategoryId, ProfileService[]> = {
       detail: 'Salidas cortas o una tarde completa, según la disponibilidad publicada.',
     },
   ],
-  modelos: [
-    {
-      title: 'Acompañamiento en eventos y presentaciones',
-      detail: 'Presencia editorial para cenas, lanzamientos y planes con reserva.',
-    },
-    {
-      title: 'Compañía en agenda social',
-      detail: 'Encuentros acordados con anticipación, dentro de la cobertura del anuncio.',
-    },
-  ],
-  influencers: [
+  trans: [
     {
       title: 'Acompañamiento en eventos y planes sociales',
       detail: 'Compañía para cenas, copas y encuentros con cita previa.',
@@ -144,14 +134,14 @@ const CATEGORY_SERVICES: Record<CategoryId, ProfileService[]> = {
       detail: 'Planes acordados con discreción y confirmación de zona antes de salir.',
     },
   ],
-  vip: [
+  masajes: [
     {
-      title: 'Experiencia VIP con agenda reservada',
-      detail: 'Pocas citas, confirmación anticipada y un plan a medida para la noche o el evento.',
+      title: 'Sesión de masaje con cita previa',
+      detail: 'Masaje en el lugar acordado, con duración y cobertura confirmadas antes.',
     },
     {
-      title: 'Acompañamiento para cenas y veladas',
-      detail: 'Cena, conversación y presencia cuidada, con el lugar confirmado de antemano.',
+      title: 'Atención a domicilio o en hotel',
+      detail: 'Desplazamiento dentro de la zona publicada, según la modalidad del anuncio.',
     },
   ],
 }

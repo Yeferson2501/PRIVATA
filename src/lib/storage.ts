@@ -1,5 +1,6 @@
 import type { Ad, TopBoost } from '../types'
-import { isCategory, isCity, isContactKind, isModality, isPlan, isUnit } from './format'
+import { isCity, isContactKind, isModality, isPlan, isUnit, migrateCategory } from './format'
+import { uniqueTags } from './tags'
 
 const ADS_KEY = 'privata.user-ads.v1'
 const AGE_KEY = 'privata.adult.v1'
@@ -8,10 +9,16 @@ function text(value: unknown, max: number) {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
 
-function sanitize(value: unknown): Ad | null {
+function tagsFrom(value: unknown) {
+  if (!Array.isArray(value)) return []
+  return uniqueTags(value.filter((item): item is string => typeof item === 'string'))
+}
+
+function sanitize(value: unknown): { ad: Ad; migrated: boolean } | null {
   if (!value || typeof value !== 'object') return null
   const item = value as Record<string, unknown>
-  const category = text(item.category, 32)
+  const rawCategory = text(item.category, 32)
+  const category = migrateCategory(rawCategory)
   const city = text(item.city, 40)
   const modality = text(item.modality, 32)
   const unit = text(item.unit, 16)
@@ -20,34 +27,40 @@ function sanitize(value: unknown): Ad | null {
   const price = typeof item.price === 'number' ? item.price : Number.NaN
   const createdAt = typeof item.createdAt === 'number' ? item.createdAt : Number.NaN
   const topBoost = boostOf(item.topBoost)
-  if (!isCategory(category) || !isCity(city) || !isModality(modality) || !isUnit(unit)) return null
+  if (!category || !isCity(city) || !isModality(modality) || !isUnit(unit)) return null
   if (!isContactKind(contactKind) || !Number.isFinite(price) || !Number.isFinite(createdAt)) return null
   const name = text(item.name, 48)
   const title = text(item.title, 80)
   const description = text(item.description, 600)
   const contact = text(item.contact, 80)
   if (name.length < 2 || title.length < 8 || description.length < 40 || !contact) return null
+  const tags = tagsFrom(item.tags)
+  const migrated = category !== rawCategory || !Array.isArray(item.tags)
   return {
-    id: text(item.id, 80) || `ad-${createdAt}`,
-    name,
-    title,
-    category,
-    city,
-    modality,
-    price,
-    unit,
-    coverage: text(item.coverage, 90),
-    availability: text(item.availability, 90),
-    description,
-    rating: 0,
-    reviewCount: 0,
-    contact,
-    contactKind,
-    plan: isPlan(plan) ? plan : 'plata',
-    topBoost,
-    demo: false,
-    owner: true,
-    createdAt,
+    migrated,
+    ad: {
+      id: text(item.id, 80) || `ad-${createdAt}`,
+      name,
+      title,
+      category,
+      city,
+      modality,
+      price,
+      unit,
+      coverage: text(item.coverage, 90),
+      availability: text(item.availability, 90),
+      description,
+      rating: 0,
+      reviewCount: 0,
+      contact,
+      contactKind,
+      plan: isPlan(plan) ? plan : 'plata',
+      topBoost,
+      tags,
+      demo: false,
+      owner: true,
+      createdAt,
+    },
   }
 }
 
@@ -66,10 +79,15 @@ export function readUserAds() {
     if (!raw) return []
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
-    return parsed.flatMap((item) => {
-      const ad = sanitize(item)
-      return ad ? [ad] : []
+    let migrated = false
+    const ads = parsed.flatMap((item) => {
+      const next = sanitize(item)
+      if (!next) return []
+      if (next.migrated) migrated = true
+      return [next.ad]
     })
+    if (migrated) writeUserAds(ads)
+    return ads
   } catch {
     return []
   }

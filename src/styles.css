@@ -1518,6 +1518,74 @@ html { scrollbar-color: #4a3038 var(--bg); }
 }
 .chip.active,
 .chip:hover { border-color: var(--line-strong); background: var(--surface-elevated); color: var(--text); }
+.chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.tag-filter .chip.active {
+  border-color: var(--accent);
+  background: rgba(255, 77, 147, 0.18);
+  color: var(--text);
+}
+.tag-filter { gap: 10px; }
+.tag-filter-head,
+.tag-filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tag-count {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.tag-count.is-limit { color: var(--accent-soft); }
+.tag-search { max-width: 280px; }
+.tag-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.tag-groups { display: grid; gap: 12px; }
+.tag-group { display: grid; gap: 8px; }
+.tag-group-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.active-tags { display: grid; gap: 8px; margin: -8px 0 22px; }
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  list-style: none;
+}
+.tag-chips.is-active { margin: 0; }
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tag-chip:hover,
+.tag-chip.is-on {
+  border-color: var(--line-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+}
+.profile-bio .tag-chips { margin-top: 4px; }
 .filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .price-field { grid-column: 1 / -1; }
 .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -2232,6 +2300,8 @@ textarea::placeholder { color: var(--muted); }
   .attrs,
   .publish-layout,
   .search-pill { grid-template-columns: 1fr; }
+  .tag-search { max-width: none; }
+  .tag-filter-actions { flex-wrap: wrap; }
   .search-pill { width: min(920px, calc(100% - 28px)); }
   .hero { height: auto; min-height: 0; }
   .hero-visual { position: relative; height: min(78vh, 658px); min-height: 560px; }

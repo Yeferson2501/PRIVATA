@@ -58,6 +58,8 @@ export function HomePage() {
         max: applied.max,
         sort: 'calificacion',
         today: applied.today,
+        tags: [],
+        tagMode: 'todas',
       }
     : null
   const results = filters ? applyFilters(catalog, filters) : catalog

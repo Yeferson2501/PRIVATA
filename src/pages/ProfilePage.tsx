@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import { AdGrid } from '../components/AdCard'
 import { Icon } from '../components/Icons'
+import { TagChips } from '../components/TagChips'
 import { useAds } from '../context/AdsContext'
 import { isTopBoosted } from '../lib/boost'
 import {
@@ -183,6 +184,7 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
               <p className="profile-rate">
                 {cop(ad.price)} <span>/ {unitLabel(ad.unit)}</span>
               </p>
+              <TagChips tags={ad.tags} />
             </div>
           </div>
         </header>
