@@ -29,7 +29,7 @@ export const SLIDES: Slide[] = [
     position: '50% 50%',
     lines: ['Encuentra tu', 'compañía'],
     kicker: 'Perfiles destacados',
-    caption: 'Filtra por ciudad, categoría y disponibilidad en un entorno privado para mayores de 18 años.',
+    caption: 'Filtra por ciudad, categoría y etiquetas en un entorno privado para mayores de 18 años.',
   },
   {
     id: 'colombia',

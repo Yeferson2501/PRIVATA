@@ -1,10 +1,12 @@
 export const CATEGORIES = [
   { id: 'escorts', label: 'Escorts' },
-  { id: 'acompanantes', label: 'Acompañantes' },
-  { id: 'modelos', label: 'Modelos' },
-  { id: 'influencers', label: 'Influencers' },
-  { id: 'vip', label: 'Chicas VIP' },
+  { id: 'gigolos', label: 'Gigólos' },
+  { id: 'trans', label: 'Trans' },
+  { id: 'masajes', label: 'Masajes' },
 ] as const
+
+/** Categorías retiradas. Los anuncios guardados pasan a Escorts. */
+export const RETIRED_CATEGORIES = ['acompanantes', 'modelos', 'influencers', 'vip'] as const
 
 export const CITIES = [
   'Bogotá',
@@ -92,6 +94,7 @@ export type Ad = {
   contactKind: ContactKind
   plan: PlanId
   topBoost?: TopBoost
+  tags: string[]
   demo: boolean
   owner: boolean
   createdAt: number
@@ -106,5 +109,6 @@ export type Filters = {
   min: number | null
   max: number | null
   sort: SortId
-  today: boolean
+  tags: string[]
+  tagMode: 'todas' | 'cualquiera'
 }

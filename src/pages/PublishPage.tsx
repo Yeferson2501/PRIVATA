@@ -95,7 +95,7 @@ function fromAd(ad: Ad): Draft {
   }
 }
 
-function toAd(draft: Draft, id: string, createdAt: number, boostedAt?: string): Ad {
+function toAd(draft: Draft, id: string, createdAt: number, boostedAt?: string, tags: string[] = []): Ad {
   return {
     id,
     name: draft.name.trim(),
@@ -116,6 +116,7 @@ function toAd(draft: Draft, id: string, createdAt: number, boostedAt?: string): 
     topBoost: draft.topBoost
       ? { active: true, boostedAt: boostedAt ?? new Date().toISOString() }
       : undefined,
+    tags,
     demo: false,
     owner: true,
     createdAt,
@@ -161,14 +162,16 @@ function PublishForm({ editId }: { editId: string }) {
   function confirm() {
     if (draft.topBoost && !boostedRef.current) boostedRef.current = new Date().toISOString()
     if (!draft.topBoost) boostedRef.current = undefined
-    const ad = toAd(draft, idRef.current, createdRef.current || Date.now(), boostedRef.current)
+    const ad = toAd(draft, idRef.current, createdRef.current || Date.now(), boostedRef.current, existing?.tags ?? [])
     publish(ad)
     navigate(`/anuncio/${ad.id}`)
   }
 
   const priceNumber = Number(digitsOnly(draft.price))
   const previewAd =
-    phase === 'review' ? toAd(draft, idRef.current, createdRef.current || Date.now(), boostedRef.current) : null
+    phase === 'review'
+      ? toAd(draft, idRef.current, createdRef.current || Date.now(), boostedRef.current, existing?.tags ?? [])
+      : null
 
   if (editId && !existing) {
     return (

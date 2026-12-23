@@ -1,6 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CATEGORIES, CITIES, MODALITIES, PLANS, SORTS, type Filters as FilterState } from '../types'
 import { countLabel } from '../lib/format'
+import {
+  FEATURED_TAGS,
+  TAG_LIMIT,
+  clampSearchTags,
+  remainingTagGroups,
+  resolveTag,
+  suggestTags,
+  tagLabel,
+} from '../lib/tags'
 
 export function Filters({
   filters,
@@ -18,9 +27,40 @@ export function Filters({
   onClear: () => void
 }) {
   const [query, setQuery] = useState(filters.q)
+  const [tagQuery, setTagQuery] = useState('')
+  const [showMore, setShowMore] = useState(false)
+  const selected = clampSearchTags(filters.tags)
+  const atLimit = selected.length >= TAG_LIMIT
+  const groups = useMemo(() => remainingTagGroups(FEATURED_TAGS), [])
+  const suggestions = useMemo(() => suggestTags(tagQuery, selected), [tagQuery, selected])
+
   useEffect(() => {
     setQuery(filters.q)
   }, [filters.q])
+
+  function setTags(next: string[], mode = filters.tagMode) {
+    onChange({ tags: clampSearchTags(next), tagMode: mode })
+  }
+
+  function toggleTag(raw: string) {
+    const id = resolveTag(raw)
+    if (!id) return
+    if (selected.includes(id)) {
+      setTags(selected.filter((tag) => tag !== id))
+      return
+    }
+    if (atLimit) return
+    setTags([...selected, id])
+    setTagQuery('')
+  }
+
+  function addFromSearch() {
+    if (atLimit) return
+    const exact = resolveTag(tagQuery)
+    const next = exact ?? suggestions[0]?.id
+    if (!next) return
+    toggleTag(next)
+  }
 
   return (
     <form
@@ -33,7 +73,7 @@ export function Filters({
         <input
           id="q"
           value={query}
-          placeholder="Nombre, zona o palabra"
+          placeholder="Nombre, zona, etiqueta o palabra"
           autoComplete="off"
           onChange={(event) => {
             setQuery(event.target.value)
@@ -89,16 +129,122 @@ export function Filters({
           ))}
         </div>
       </div>
-      <div className="field">
-        <span id="hoy-label">Disponibilidad</span>
-        <div className="chips" role="group" aria-labelledby="hoy-label">
+      <div className="field tag-filter">
+        <div className="tag-filter-head">
+          <span id="tag-label">Etiquetas</span>
+          <span className={atLimit ? 'tag-count is-limit' : 'tag-count'} aria-live="polite">
+            {selected.length}/{TAG_LIMIT}
+          </span>
+        </div>
+        <p id="tag-limit-note" className={atLimit ? 'field-error' : 'meta'}>
+          {atLimit
+            ? 'Llegaste al máximo de 5 etiquetas. Quita una para agregar otra.'
+            : selected.length > 1 && filters.tagMode !== 'cualquiera'
+              ? 'Se muestran anuncios que tienen todas las etiquetas marcadas.'
+              : selected.length > 1
+                ? 'Se muestran anuncios que tienen al menos una de las etiquetas marcadas.'
+                : 'Puedes marcar hasta 5 etiquetas. Por defecto deben coincidir todas.'}
+        </p>
+        <label className="sr-only" htmlFor="buscar-etiqueta">
+          Buscar etiqueta
+        </label>
+        <input
+          id="buscar-etiqueta"
+          className="tag-search"
+          value={tagQuery}
+          placeholder="Buscar etiqueta"
+          autoComplete="off"
+          disabled={atLimit}
+          aria-labelledby="tag-label"
+          aria-describedby="tag-limit-note"
+          onChange={(event) => setTagQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              addFromSearch()
+            }
+          }}
+        />
+        {tagQuery.trim() && !atLimit ? (
+          <div className="tag-suggest" role="listbox" aria-label="Sugerencias de etiquetas">
+            {suggestions.length === 0 ? (
+              <p className="meta">Ninguna etiqueta coincide con esa búsqueda.</p>
+            ) : (
+              suggestions.map((tag) => (
+                <button
+                  key={tag.id}
+                  type="button"
+                  className="chip"
+                  role="option"
+                  onClick={() => toggleTag(tag.id)}
+                >
+                  {tag.label}
+                </button>
+              ))
+            )}
+          </div>
+        ) : null}
+        <div className="chips" role="group" aria-labelledby="tag-label">
+          {FEATURED_TAGS.map((tag) => {
+            const on = selected.includes(tag)
+            return (
+              <button
+                key={tag}
+                type="button"
+                className={on ? 'chip active' : 'chip'}
+                aria-pressed={on}
+                disabled={!on && atLimit}
+                onClick={() => toggleTag(tag)}
+              >
+                {tagLabel(tag)}
+              </button>
+            )
+          })}
+        </div>
+        {showMore ? (
+          <div className="tag-groups">
+            {groups.map((group) => (
+              <div className="tag-group" key={group.id}>
+                <p className="tag-group-label">{group.label}</p>
+                <div className="chips" role="group" aria-label={group.label}>
+                  {group.tags.map((tag) => {
+                    const on = selected.includes(tag.id)
+                    return (
+                      <button
+                        key={tag.id}
+                        type="button"
+                        className={on ? 'chip active' : 'chip'}
+                        aria-pressed={on}
+                        disabled={!on && atLimit}
+                        onClick={() => toggleTag(tag.id)}
+                      >
+                        {tag.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        <div className="tag-filter-actions">
           <button
             type="button"
-            className={filters.today ? 'chip active' : 'chip'}
-            aria-pressed={filters.today}
-            onClick={() => onChange({ today: !filters.today })}
+            className="pill-link"
+            aria-expanded={showMore}
+            onClick={() => setShowMore((value) => !value)}
           >
-            Disponible hoy
+            {showMore ? 'Ver menos' : 'Ver más'}
+          </button>
+          <button
+            type="button"
+            className={filters.tagMode === 'cualquiera' ? 'chip active' : 'chip'}
+            aria-pressed={filters.tagMode === 'cualquiera'}
+            onClick={() =>
+              onChange({ tagMode: filters.tagMode === 'cualquiera' ? 'todas' : 'cualquiera' })
+            }
+          >
+            Cualquiera
           </button>
         </div>
       </div>
@@ -164,7 +310,6 @@ export function Filters({
                 autoComplete="off"
                 placeholder="1500000"
                 aria-invalid={invalidPrice}
-                aria-describedby={invalidPrice ? 'precio-error' : undefined}
                 value={filters.max ?? ''}
                 onChange={(event) => onChange({ max: event.target.value.replace(/\D/g, '') ? Number(event.target.value.replace(/\D/g, '')) : null })}
               />

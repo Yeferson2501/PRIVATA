@@ -18,6 +18,7 @@ import { AdGrid } from './AdCard'
 import { ConfirmDelete } from './ConfirmDelete'
 import { ContactDialog } from './ContactDialog'
 import { Icon } from './Icons'
+import { TagChips } from './TagChips'
 
 export function AdDetail({
   ad,
@@ -101,6 +102,7 @@ export function AdDetail({
             <p className="meta">
               {categoryLabel(ad.category)} · {ad.city} · {modalityLabel(ad.modality)} · {planLabel(planOf(ad))}
             </p>
+            <TagChips tags={ad.tags} />
             <div className="prose">
               {ad.description.split('\n').map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>

@@ -10,7 +10,7 @@ import { planKicker, planLabel, planOf } from '../lib/format'
 import { useTitle } from '../lib/title'
 import { CITIES, PLANS, type Ad, type Filters, type PlanId } from '../types'
 
-const EMPTY: SearchDraft = { city: '', category: '', min: null, max: null, today: false, q: '' }
+const EMPTY: SearchDraft = { city: '', category: '', min: null, max: null, q: '' }
 
 type SectionId = PlanId | 'top'
 
@@ -57,7 +57,8 @@ export function HomePage() {
         min: applied.min,
         max: applied.max,
         sort: 'calificacion',
-        today: applied.today,
+        tags: [],
+        tagMode: 'todas',
       }
     : null
   const results = filters ? applyFilters(catalog, filters) : catalog
