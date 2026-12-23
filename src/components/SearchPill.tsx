@@ -8,7 +8,6 @@ export type SearchDraft = {
   category: string
   min: number | null
   max: number | null
-  today: boolean
   q: string
 }
 
@@ -28,10 +27,8 @@ function sameRange(min: number | null, max: number | null, range: (typeof RANGES
 
 function rateLabel(draft: SearchDraft) {
   const range = RANGES.find((item) => sameRange(draft.min, draft.max, item))
-  const name = !range || range.id === 'any' ? 'Tarifa' : range.label
-  if (draft.today && name === 'Tarifa') return 'Disponible hoy'
-  if (draft.today) return `${name} · hoy`
-  return name === 'Tarifa' ? 'Cualquiera' : name
+  if (!range || range.id === 'any') return 'Cualquiera'
+  return range.label
 }
 
 export function SearchPill({
@@ -167,7 +164,7 @@ export function SearchPill({
           aria-controls={`${listId}-rate`}
           onClick={() => setOpen((current) => (current === 'rate' ? null : 'rate'))}
         >
-          <span className="tile-kicker">Tarifa / disponibilidad</span>
+          <span className="tile-kicker">Tarifa</span>
           <span className="tile-value">{rateLabel(value)}</span>
         </button>
         {open === 'rate' ? (
@@ -186,14 +183,6 @@ export function SearchPill({
                 </button>
               )
             })}
-            <button
-              type="button"
-              className={value.today ? 'pop-option is-selected' : 'pop-option'}
-              aria-pressed={value.today}
-              onClick={() => onChange({ ...value, today: !value.today })}
-            >
-              Disponible hoy
-            </button>
           </div>
         ) : null}
       </div>

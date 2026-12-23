@@ -13,8 +13,7 @@ export function ExplorePage() {
   useTitle('Explorar')
   const { ads } = useAds()
   const [params, setParams] = useSearchParams()
-  const parsed = parseFilters(params)
-  const filters = { ...parsed, today: false }
+  const filters = parseFilters(params)
   const invalid = priceInvalid(filters)
   const results = applyFilters(ads, filters)
 
@@ -28,7 +27,7 @@ export function ExplorePage() {
   }, [filters.tags, params, setParams])
 
   function onChange(patch: Partial<FilterState>) {
-    const next = { ...filters, ...patch, today: false }
+    const next = { ...filters, ...patch }
     setParams(filtersToParams(next), { replace: true })
   }
 

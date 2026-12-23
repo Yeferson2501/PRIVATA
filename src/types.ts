@@ -109,7 +109,6 @@ export type Filters = {
   min: number | null
   max: number | null
   sort: SortId
-  today: boolean
   tags: string[]
   tagMode: 'todas' | 'cualquiera'
 }
