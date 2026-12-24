@@ -5,6 +5,7 @@ import { Cursor } from './components/Cursor'
 import { AdsProvider, useAds } from './context/AdsContext'
 import { FavoritesProvider } from './context/Favorites'
 import { FlightProvider, useFlight } from './context/Flight'
+import { rememberAdsListing } from './lib/adsReturn'
 import { hasAdultConsent, grantAdultConsent } from './lib/storage'
 import { useTitle } from './lib/title'
 import { DetailPage } from './pages/DetailPage'
@@ -22,6 +23,10 @@ function Shell() {
   useEffect(() => {
     if (flight && !location.pathname.startsWith('/anuncio/')) clear()
   }, [clear, flight, location.pathname])
+
+  useEffect(() => {
+    rememberAdsListing(location.pathname, location.search)
+  }, [location.pathname, location.search])
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches

@@ -1,6 +1,7 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useFlight } from '../context/Flight'
+import { adsReturnPath } from '../lib/adsReturn'
 import {
   categoryLabel,
   contactHref,
@@ -39,6 +40,7 @@ export function AdDetail({
   const { flight, land } = useFlight()
   const cover = coverFor(ad)
   const flying = !preview && flight?.id === ad.id
+  const closeTo = preview ? '/explorar' : adsReturnPath()
 
   useLayoutEffect(() => {
     if (preview || !flight || flight.id !== ad.id || flight.to) return
@@ -63,15 +65,20 @@ export function AdDetail({
     <article className={preview ? 'detail is-preview' : 'detail'}>
       {preview ? null : (
         <div className="detail-band">
-          <nav className="crumbs" aria-label="Ruta">
-            <Link to="/">Inicio</Link>
-            <span aria-hidden="true">›</span>
-            <Link to="/explorar">Explorar</Link>
-            <span aria-hidden="true">›</span>
-            <Link to={`/explorar?categoria=${ad.category}`}>{categoryLabel(ad.category)}</Link>
-            <span aria-hidden="true">›</span>
-            <span aria-current="page">{ad.name}</span>
-          </nav>
+          <div className="detail-toolbar">
+            <Link className="detail-back" to={closeTo} aria-label="Cerrar anuncio y volver a los anuncios">
+              ← Cerrar anuncio
+            </Link>
+            <nav className="crumbs" aria-label="Ruta">
+              <Link to="/">Inicio</Link>
+              <span aria-hidden="true">›</span>
+              <Link to="/explorar">Explorar</Link>
+              <span aria-hidden="true">›</span>
+              <Link to={`/explorar?categoria=${ad.category}`}>{categoryLabel(ad.category)}</Link>
+              <span aria-hidden="true">›</span>
+              <span aria-current="page">{ad.name}</span>
+            </nav>
+          </div>
         </div>
       )}
       <div className="detail-body">
