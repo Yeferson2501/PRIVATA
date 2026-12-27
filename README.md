@@ -38,4 +38,6 @@ El workflow vive en `desarrollo`. Para lanzarlo a mano, elige esa rama en la pes
 
 Los anuncios marcados como demostración son ficticios. Entran solo mayores de 18 años. Lo que publiques permanece en `localStorage` de ese navegador.
 
+El perfil de cada modelo (`/perfil/:id`) muestra Galería, Servicios, Sobre mí y Reseñas. El Feed y la suscripción VIP quedan guardados detrás de `PROFILE_VIP_FEED_ENABLED` en `src/lib/flags.ts`, apagada por defecto hasta que haya fondos para reactivarlos.
+
 La referencia visual original está en `design/`.

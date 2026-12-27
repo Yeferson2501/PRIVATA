@@ -1,6 +1,7 @@
-import type { Ad, CategoryId, ModalityId, PlanId } from '../types'
+import type { Ad, CategoryId, ModalityId, PlanId, Review } from '../types'
 import { asset, categoryLabel, cop, modalityLabel, planLabel, planOf, unitLabel } from './format'
-import { type Cover } from './media'
+import { ageFor, type Cover } from './media'
+import { TAGS, tagLabel, tagsOf, type TagGroupId } from './tags'
 
 export const SET_UNLOCK_PRICE = 15000
 
@@ -23,12 +24,30 @@ export type ProfileService = {
   detail: string
 }
 
+export type ProfileFact = {
+  label: string
+  value: string
+}
+
+export type ProfileAbout = {
+  bio: string[]
+  facts: ProfileFact[]
+  languages: string[]
+}
+
+export type ProfileReview = Review & {
+  id: string
+  dateLabel: string
+}
+
 export type ModelProfile = {
   handle: string
   cover: Cover
   banner: Cover
   posts: ProfilePost[]
   services: ProfileService[]
+  about: ProfileAbout
+  reviews: ProfileReview[]
   photoCount: number
   exclusiveCount: number
   presence: 'Disponible hoy' | 'En línea'
@@ -184,6 +203,100 @@ export function servicesFor(ad: Ad): ProfileService[] {
   ]
 }
 
+const LANGUAGE_SETS = [
+  ['Español'],
+  ['Español', 'Inglés'],
+  ['Español', 'Inglés'],
+  ['Español', 'Portugués'],
+  ['Español', 'Inglés', 'Francés'],
+] as const
+
+const REVIEW_AUTHORS = ['Laura M.', 'Diego S.', 'Natalia V.', 'Felipe A.', 'Carolina H.', 'Julián R.', 'Valeria C.']
+
+const REVIEW_TEXTS = [
+  'La cita coincidió con lo publicado: zona, horario y tarifa.',
+  'Trato claro desde el primer mensaje y puntualidad.',
+  'Conversación fácil y un plan bien organizado.',
+  'Confirmó la cobertura antes de salir. Todo discreto.',
+  'La ficha era precisa. Volvería a reservar.',
+  'Respondió a tiempo y el encuentro fue tal como se acordó.',
+]
+
+function labelsInGroup(ad: Ad, group: TagGroupId) {
+  return tagsOf(ad)
+    .filter((id) => TAGS.find((tag) => tag.id === id)?.group === group)
+    .map((id) => tagLabel(id))
+}
+
+export function aboutFor(ad: Ad): ProfileAbout {
+  const seed = hash(ad.id)
+  const age = ageFor(ad.id)
+  const appearance = labelsInGroup(ad, 'apariencia')
+  const style = labelsInGroup(ad, 'estilo')
+  const facts: ProfileFact[] = []
+
+  if (age) facts.push({ label: 'Edad', value: `${age} años` })
+  facts.push({
+    label: 'Apariencia',
+    value: appearance.length > 0 ? appearance.join(' · ') : 'Según las fotos del perfil',
+  })
+  facts.push({
+    label: 'Estilo',
+    value: style.length > 0 ? style.join(' · ') : 'Presentación cuidada',
+  })
+  facts.push({ label: 'Ciudad', value: ad.city })
+  facts.push({ label: 'Zonas', value: ad.coverage || 'Cobertura por confirmar' })
+  facts.push({ label: 'Modalidad', value: modalityLabel(ad.modality) })
+  facts.push({ label: 'Disponibilidad', value: ad.availability || 'Con cita previa' })
+  facts.push({ label: 'Categoría', value: categoryLabel(ad.category) })
+
+  return {
+    bio: ad.description
+      .split('\n')
+      .map((paragraph) => paragraph.trim())
+      .filter(Boolean),
+    facts,
+    languages: [...pick(LANGUAGE_SETS, seed)],
+  }
+}
+
+function reviewScore(base: number, seed: number, index: number) {
+  const drift = ((seed + index * 5) % 3) - 1
+  return Math.min(5, Math.max(3, Math.round(base + drift * 0.4)))
+}
+
+export function reviewsFor(ad: Ad): ProfileReview[] {
+  if (!ad.review && ad.reviewCount <= 0) return []
+
+  const seed = hash(ad.id)
+  const created = Number.isFinite(ad.createdAt) ? ad.createdAt : Date.UTC(2026, 11, 12)
+  const target = Math.min(5, Math.max(ad.reviewCount, ad.review ? 1 : 0, 3))
+  const reviews: ProfileReview[] = []
+
+  if (ad.review) {
+    reviews.push({
+      id: `${ad.id}-review-1`,
+      author: ad.review.author,
+      text: ad.review.text,
+      score: ad.review.score,
+      dateLabel: dateFormat.format(new Date(created - 4 * 24 * 60 * 60 * 1000)),
+    })
+  }
+
+  for (let index = reviews.length; index < target; index += 1) {
+    const when = new Date(created - (index + 2) * 9 * 24 * 60 * 60 * 1000)
+    reviews.push({
+      id: `${ad.id}-review-${index + 1}`,
+      author: pick(REVIEW_AUTHORS, seed, index),
+      text: pick(REVIEW_TEXTS, seed, index + 1),
+      score: reviewScore(ad.rating || 4.5, seed, index),
+      dateLabel: dateFormat.format(when),
+    })
+  }
+
+  return reviews
+}
+
 export function vipMonthlyFor(plan: PlanId) {
   if (plan === 'diamante') return 85000
   if (plan === 'oro') return 55000
@@ -276,6 +389,8 @@ export function profileFor(ad: Ad): ModelProfile {
           : { src: look[0].src, position: '72% 8%' },
     posts,
     services,
+    about: aboutFor(ad),
+    reviews: reviewsFor(ad),
     photoCount: posts.length,
     exclusiveCount,
     presence: presenceFor(ad),

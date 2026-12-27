@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
-import { AdGrid } from '../components/AdCard'
-import { Icon } from '../components/Icons'
+import { Icon, type IconName } from '../components/Icons'
 import { TagChips } from '../components/TagChips'
 import { useAds } from '../context/AdsContext'
 import { isTopBoosted } from '../lib/boost'
+import { PROFILE_VIP_FEED_ENABLED } from '../lib/flags'
 import {
   categoryLabel,
   channelHref,
@@ -14,10 +14,18 @@ import {
   modalityLabel,
   planLabel,
   planOf,
+  ratingText,
   unitLabel,
 } from '../lib/format'
 import { ageFor } from '../lib/media'
-import { profileFor, SET_UNLOCK_PRICE, type ProfilePost, type ProfileService } from '../lib/profile'
+import {
+  profileFor,
+  SET_UNLOCK_PRICE,
+  type ProfileAbout,
+  type ProfilePost,
+  type ProfileReview,
+  type ProfileService,
+} from '../lib/profile'
 import {
   canViewExclusive,
   clearUnlocksFor,
@@ -33,8 +41,9 @@ import {
 import { useTitle } from '../lib/title'
 import type { Ad } from '../types'
 
-type TabId = 'feed' | 'galeria' | 'anuncios' | 'servicios'
+type TabId = 'feed' | 'galeria' | 'servicios' | 'sobre' | 'resenas'
 type ChannelId = 'whatsapp' | 'telegram'
+const DEFAULT_TAB: TabId = 'galeria'
 
 export function ProfilePage() {
   const { id } = useParams()
@@ -56,15 +65,11 @@ export function ProfilePage() {
     )
   }
 
-  return <ProfileView ad={ad} ads={ads} />
+  return <ProfileView ad={ad} />
 }
 
-function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
+function ProfileView({ ad }: { ad: Ad }) {
   const profile = useMemo(() => profileFor(ad), [ad])
-  const relatedAds = useMemo(() => {
-    const sameName = ads.filter((item) => item.name.trim().toLowerCase() === ad.name.trim().toLowerCase())
-    return sameName.length > 0 ? sameName : [ad]
-  }, [ad, ads])
   const plan = planOf(ad)
   const boosted = isTopBoosted(ad)
   const age = ageFor(ad.id)
@@ -72,22 +77,24 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
   const telegramHref = channelHref(ad, 'telegram')
   const postTitleId = useId()
   const channelTitleId = useId()
-  const [tab, setTab] = useState<TabId>('feed')
+  const [tab, setTab] = useState<TabId>(DEFAULT_TAB)
   const [channel, setChannel] = useState<ChannelId | null>(null)
   const [post, setPost] = useState<ProfilePost | null>(null)
   const [vip, setVipState] = useState(() => isVip(ad.id))
   const [unlockTick, setUnlockTick] = useState(0)
   const closeChannel = useCallback(() => setChannel(null), [])
   const closePost = useCallback(() => setPost(null), [])
+  const vipActive = PROFILE_VIP_FEED_ENABLED && vip
 
   useEffect(() => {
     setVipState(isVip(ad.id))
-    setTab('feed')
+    setTab(DEFAULT_TAB)
     setPost(null)
     setChannel(null)
   }, [ad.id])
 
-  const unlocked = (item: ProfilePost) => !item.exclusive || canViewExclusive(ad.id, item.id)
+  const unlocked = (item: ProfilePost) =>
+    !PROFILE_VIP_FEED_ENABLED || !item.exclusive || canViewExclusive(ad.id, item.id)
 
   function activateVip() {
     setVip(ad.id, true)
@@ -117,7 +124,7 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
   }
 
   return (
-    <div className={`profile-page profile-page-${plan}${boosted ? ' is-top' : ''}${vip ? ' is-vip' : ''}`}>
+    <div className={`profile-page profile-page-${plan}${boosted ? ' is-top' : ''}${vipActive ? ' is-vip' : ''}`}>
       <section className={`profile-banner profile-banner-${plan}${boosted ? ' is-top' : ''}`} aria-label="Portada">
         <img
           className="profile-banner-photo"
@@ -132,13 +139,18 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
           </Link>
           <p className="profile-banner-stats">
             <span>
-              <Icon name="camera" size={14} /> {profile.photoCount} publicaciones
+              <Icon name="camera" size={14} /> {profile.photoCount} fotos
             </span>
-            <span>
-              <Icon name="lock" size={14} /> {profile.exclusiveCount} exclusivos
-            </span>
+            {PROFILE_VIP_FEED_ENABLED ? (
+              <span>
+                <Icon name="lock" size={14} /> {profile.exclusiveCount} exclusivos
+              </span>
+            ) : null}
             <span>
               <Icon name="services" size={14} /> {profile.services.length} servicios
+            </span>
+            <span>
+              <Icon name="star" size={14} /> {ad.reviewCount > 0 ? `${ad.reviewCount} reseñas` : 'Sin reseñas'}
             </span>
           </p>
         </div>
@@ -189,30 +201,50 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
           </div>
         </header>
 
-        <aside className="profile-vip" aria-label="Suscripción VIP de demostración">
-          <VipCard
-            ad={ad}
-            monthly={profile.vipMonthly}
-            bundle={profile.vipBundle}
-            exclusiveCount={profile.exclusiveCount}
-            vip={vip}
-            whatsappHref={whatsappHref}
-            telegramHref={telegramHref}
-            onSubscribe={activateVip}
-            onLeave={leaveVip}
-            onUnavailable={openUnavailable}
-          />
+        <aside
+          className="profile-vip"
+          aria-label={PROFILE_VIP_FEED_ENABLED ? 'Suscripción VIP de demostración y reserva' : 'Reserva'}
+        >
+          {PROFILE_VIP_FEED_ENABLED ? (
+            <VipCard
+              ad={ad}
+              monthly={profile.vipMonthly}
+              bundle={profile.vipBundle}
+              exclusiveCount={profile.exclusiveCount}
+              vip={vip}
+              whatsappHref={whatsappHref}
+              telegramHref={telegramHref}
+              onSubscribe={activateVip}
+              onLeave={leaveVip}
+              onUnavailable={openUnavailable}
+            />
+          ) : (
+            <BookingCard
+              ad={ad}
+              whatsappHref={whatsappHref}
+              telegramHref={telegramHref}
+              onUnavailable={openUnavailable}
+            />
+          )}
         </aside>
 
         <div className="profile-main">
-          <div className="profile-tabs" role="tablist" aria-label="Contenido del perfil">
-            <TabButton id="feed" current={tab} onSelect={setTab} icon="feed" label="Feed" />
+          <div
+            className="profile-tabs"
+            role="tablist"
+            aria-label="Contenido del perfil"
+            style={{ ['--profile-tab-count' as string]: PROFILE_VIP_FEED_ENABLED ? 5 : 4 }}
+          >
+            {PROFILE_VIP_FEED_ENABLED ? (
+              <TabButton id="feed" current={tab} onSelect={setTab} icon="feed" label="Feed" />
+            ) : null}
             <TabButton id="galeria" current={tab} onSelect={setTab} icon="grid" label="Galería" />
-            <TabButton id="anuncios" current={tab} onSelect={setTab} icon="user" label="Anuncios" />
             <TabButton id="servicios" current={tab} onSelect={setTab} icon="services" label="Servicios" />
+            <TabButton id="sobre" current={tab} onSelect={setTab} icon="user" label="Sobre mí" />
+            <TabButton id="resenas" current={tab} onSelect={setTab} icon="star" label="Reseñas" />
           </div>
 
-          {tab === 'feed' ? (
+          {PROFILE_VIP_FEED_ENABLED && tab === 'feed' ? (
             <div className="profile-stream" role="tabpanel" aria-label="Feed" data-unlock={unlockTick}>
               <p className="profile-demo-note">
                 Las publicaciones exclusivas y la suscripción VIP son una simulación visual. No hay cobro ni pasarela de
@@ -253,12 +285,14 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
                     }
                   >
                     <img src={item.src} alt="" style={{ objectPosition: item.position }} />
-                    {item.exclusive ? (
-                      <span className="profile-tile-flag">{open ? 'VIP' : 'Exclusivo'}</span>
-                    ) : (
-                      <span className="profile-tile-flag is-public">Público</span>
-                    )}
-                    {open ? null : (
+                    {PROFILE_VIP_FEED_ENABLED ? (
+                      item.exclusive ? (
+                        <span className="profile-tile-flag">{open ? 'VIP' : 'Exclusivo'}</span>
+                      ) : (
+                        <span className="profile-tile-flag is-public">Público</span>
+                      )
+                    ) : null}
+                    {open || !PROFILE_VIP_FEED_ENABLED ? null : (
                       <span className="profile-tile-lock">
                         <Icon name="lock" size={18} />
                         Desbloquear
@@ -270,22 +304,28 @@ function ProfileView({ ad, ads }: { ad: Ad; ads: Ad[] }) {
             </div>
           ) : null}
 
-          {tab === 'anuncios' ? (
-            <div className="profile-ads" role="tabpanel" aria-label="Anuncios">
-              <AdGrid ads={relatedAds} density={plan} />
-            </div>
-          ) : null}
-
           {tab === 'servicios' ? (
             <ServicesPanel ad={ad} plan={plan} boosted={boosted} services={profile.services} />
           ) : null}
+
+          {tab === 'sobre' ? <AboutPanel ad={ad} about={profile.about} /> : null}
+
+          {tab === 'resenas' ? <ReviewsPanel ad={ad} reviews={profile.reviews} /> : null}
         </div>
       </div>
 
       {channel ? (
         <ChannelDialog ad={ad} channel={channel} titleId={channelTitleId} onClose={closeChannel} />
       ) : null}
-      {post ? <PostDialog ad={ad} post={post} titleId={postTitleId} onClose={closePost} /> : null}
+      {post ? (
+        <PostDialog
+          ad={ad}
+          post={post}
+          titleId={postTitleId}
+          vipFeedEnabled={PROFILE_VIP_FEED_ENABLED}
+          onClose={closePost}
+        />
+      ) : null}
     </div>
   )
 }
@@ -398,6 +438,134 @@ function ServicesPanel({
             </div>
           ))}
         </dl>
+      </section>
+    </div>
+  )
+}
+
+function BookingCard({
+  ad,
+  whatsappHref,
+  telegramHref,
+  onUnavailable,
+}: {
+  ad: Ad
+  whatsappHref: string | null
+  telegramHref: string | null
+  onUnavailable: (channel: ChannelId) => void
+}) {
+  return (
+    <div className="booking-card">
+      <p className="vip-kicker">Reserva</p>
+      <p className="profile-rate">
+        {cop(ad.price)} <span>/ {unitLabel(ad.unit)}</span>
+      </p>
+      <p className="meta">Anuncio activo · {ad.availability || 'Con cita previa'}</p>
+      <div className="vip-booking-actions">
+        <ChannelButton channel="whatsapp" href={whatsappHref} onUnavailable={() => onUnavailable('whatsapp')} />
+        <ChannelButton channel="telegram" href={telegramHref} onUnavailable={() => onUnavailable('telegram')} />
+        <Link className="btn btn-ghost" to={`/anuncio/${ad.id}`}>
+          Ver ficha del anuncio
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+function AboutPanel({ ad, about }: { ad: Ad; about: ProfileAbout }) {
+  return (
+    <div className="profile-about" role="tabpanel" aria-label="Sobre mí">
+      <section>
+        <h2>Sobre mí</h2>
+        <div className="prose">
+          {about.bio.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2>Detalles</h2>
+        <dl className="attrs">
+          {about.facts.map((item) => (
+            <div className="attr" key={item.label}>
+              <dt>{item.label}</dt>
+              <dd>{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h2>Idiomas</h2>
+        <ul className="profile-languages">
+          {about.languages.map((language) => (
+            <li key={language}>{language}</li>
+          ))}
+        </ul>
+      </section>
+      {ad.tags.length > 0 ? (
+        <section>
+          <h2>Etiquetas</h2>
+          <p className="profile-about-lead">Toca una etiqueta para ver perfiles similares en Explorar.</p>
+          <TagChips tags={ad.tags} />
+        </section>
+      ) : null}
+    </div>
+  )
+}
+
+function Stars({ value }: { value: number }) {
+  const fill = Math.round(value)
+  return (
+    <span className="stars" aria-label={`${ratingText(value)} de 5`}>
+      {Array.from({ length: 5 }, (_, index) => (
+        <span key={index} className={index < fill ? 'star is-on' : 'star'}>
+          <Icon name="star" size={16} filled={index < fill} />
+        </span>
+      ))}
+    </span>
+  )
+}
+
+function ReviewsPanel({ ad, reviews }: { ad: Ad; reviews: ProfileReview[] }) {
+  return (
+    <div className="profile-reviews" role="tabpanel" aria-label="Reseñas">
+      <section>
+        <h2>Reseñas</h2>
+        {reviews.length > 0 ? (
+          <>
+            <div className="profile-reviews-summary">
+              <p className="profile-reviews-score">{ratingText(ad.rating)}</p>
+              <div>
+                <Stars value={ad.rating} />
+                <p className="meta">
+                  {ad.reviewCount} {ad.reviewCount === 1 ? 'reseña' : 'reseñas'}
+                  {ad.demo ? ' · demostración' : ''}
+                </p>
+              </div>
+            </div>
+            <p className="profile-about-lead">
+              Opiniones de ejemplo, coherentes con la calificación publicada en la ficha.
+            </p>
+            <ul className="review-list">
+              {reviews.map((item) => (
+                <li key={item.id}>
+                  <figure className="review review-card">
+                    <figcaption>
+                      <strong>{item.author}</strong>
+                      <span>
+                        {ratingText(item.score)} de 5 · {item.dateLabel}
+                      </span>
+                    </figcaption>
+                    <Stars value={item.score} />
+                    <blockquote>{item.text}</blockquote>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="meta">Todavía no hay reseñas. En esta versión solo el catálogo de demostración trae opiniones.</p>
+        )}
       </section>
     </div>
   )
@@ -582,7 +750,7 @@ function TabButton({
   id: TabId
   current: TabId
   onSelect: (id: TabId) => void
-  icon: 'feed' | 'grid' | 'user' | 'services'
+  icon: IconName
   label: string
 }) {
   const selected = current === id
@@ -643,11 +811,13 @@ function PostDialog({
   ad,
   post,
   titleId,
+  vipFeedEnabled,
   onClose,
 }: {
   ad: Ad
   post: ProfilePost
   titleId: string
+  vipFeedEnabled: boolean
   onClose: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -683,8 +853,9 @@ function PostDialog({
           </div>
           <p>{post.caption}</p>
           <p className="meta">
-            {post.exclusive ? 'Publicación exclusiva VIP · demostración' : 'Publicación pública'} · {post.comments}{' '}
-            comentarios de demostración
+            {vipFeedEnabled
+              ? `${post.exclusive ? 'Publicación exclusiva VIP · demostración' : 'Publicación pública'} · ${post.comments} comentarios de demostración`
+              : `Foto de la galería · ${post.dateLabel}`}
           </p>
           <div className="post-dialog-actions">
             <button
