@@ -1958,7 +1958,8 @@ textarea::placeholder { color: var(--muted); }
   color: var(--muted);
 }
 .profile-vip { min-width: 0; grid-area: vip; }
-.vip-card {
+.vip-card,
+.booking-card {
   display: grid;
   gap: 12px;
   padding: 20px;
@@ -1968,6 +1969,8 @@ textarea::placeholder { color: var(--muted); }
     radial-gradient(90% 70% at 100% 0%, rgba(255, 77, 147, 0.16), transparent 55%),
     var(--surface);
 }
+.booking-card .vip-booking-actions .btn { min-height: 42px; }
+.booking-card .btn-ghost { width: 100%; }
 .vip-kicker {
   color: var(--peach-light);
   font-size: 0.74rem;
@@ -2010,7 +2013,7 @@ textarea::placeholder { color: var(--muted); }
 .profile-main { display: grid; gap: 18px; min-width: 0; grid-area: main; }
 .profile-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--profile-tab-count, 4), minmax(0, 1fr));
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   scroll-margin-top: calc(var(--nav-h) + 12px);
@@ -2170,10 +2173,60 @@ textarea::placeholder { color: var(--muted); }
   font-weight: 700;
   background: rgba(10, 6, 8, 0.28);
 }
-.profile-ads { min-width: 0; }
-.profile-services { display: grid; gap: 28px; min-width: 0; }
-.profile-services h2 { font-size: 2rem; margin-bottom: 12px; }
-.profile-services-lead { color: var(--text-soft); margin-bottom: 16px; max-width: 68ch; }
+.profile-services,
+.profile-about,
+.profile-reviews { display: grid; gap: 28px; min-width: 0; }
+.profile-services h2,
+.profile-about h2,
+.profile-reviews h2 { font-size: 2rem; margin-bottom: 12px; }
+.profile-services-lead,
+.profile-about-lead { color: var(--text-soft); margin-bottom: 16px; max-width: 68ch; }
+.profile-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+.profile-languages li {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.profile-reviews-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.profile-reviews-score {
+  font-family: var(--display);
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 0.9;
+}
+.review-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+.review-card {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--line);
+}
+.review-card figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 0;
+}
+.review-card figcaption strong { color: var(--text); font-weight: 700; }
 .service-list { display: grid; gap: 10px; list-style: none; }
 .service-card {
   display: grid;
@@ -2468,7 +2521,8 @@ textarea::placeholder { color: var(--muted); }
   .profile-tab { font-size: 0.64rem; letter-spacing: 0.02em; gap: 4px; padding: 0 2px; }
   .feed-head { grid-template-columns: 40px minmax(0, 1fr); }
   .feed-tag { grid-column: 1 / -1; justify-self: start; }
-  .vip-card { padding: 16px; }
+  .vip-card,
+  .booking-card { padding: 16px; }
   .vip-booking-actions .btn { flex: 1 1 140px; }
   .profile-actions .btn-channel { flex: 1 1 140px; }
   .post-dialog { max-height: calc(100vh - 96px); }
