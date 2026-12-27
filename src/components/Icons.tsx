@@ -24,6 +24,13 @@ type Name =
   | 'whatsapp'
   | 'telegram'
   | 'services'
+  | 'bolt'
+  | 'nearby'
+  | 'flame'
+  | 'flag'
+  | 'pen'
+  | 'sitemap'
+  | 'file'
 
 const PATHS: Record<Name, ReactNode> = {
   search: <path d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm9.5 1.5-4.8-4.8" />,
@@ -121,7 +128,45 @@ const PATHS: Record<Name, ReactNode> = {
       <path d="M4.5 17h.01" />
     </>
   ),
+  bolt: <path d="M13 3 5.8 13.2h5.1L11 21l7.2-10.2h-5.1L13 3Z" />,
+  nearby: (
+    <>
+      <circle cx="12" cy="8.2" r="2.4" />
+      <path d="M7.2 19.2c.9-2.6 2.6-3.9 4.8-3.9s3.9 1.3 4.8 3.9" />
+      <path d="M12 21s6.2-5.2 6.2-9.4A6.2 6.2 0 0 0 5.8 11.6C5.8 15.8 12 21 12 21Z" />
+    </>
+  ),
+  flame: <path d="M12 20.2c3.4 0 5.8-2.3 5.8-5.6 0-3.4-2.4-5.2-3.5-7.6-.3 1.8-1.3 3-2.6 3.6.2-2.4-.6-4.6-2.5-6.6C8.4 6.2 6.2 8.8 6.2 12c0 4.4 2.5 8.2 5.8 8.2Z" />,
+  flag: (
+    <>
+      <path d="M6 20.5V4.5" />
+      <path d="M6 5.2h10.2l-1.8 3.4 1.8 3.4H6" />
+    </>
+  ),
+  pen: (
+    <>
+      <path d="M5 19.2 6.4 14 16.8 3.6a1.8 1.8 0 0 1 2.6 2.6L9 16.6 5 19.2Z" />
+      <path d="m14.6 5.8 3.6 3.6" />
+    </>
+  ),
+  sitemap: (
+    <>
+      <circle cx="12" cy="5.2" r="1.8" />
+      <circle cx="6.2" cy="18.6" r="1.8" />
+      <circle cx="17.8" cy="18.6" r="1.8" />
+      <path d="M12 7v4.2H6.2v5.4" />
+      <path d="M12 11.2h5.8v5.4" />
+    </>
+  ),
+  file: (
+    <>
+      <path d="M7 3.8h7.2L19 8.6V20.2H7V3.8Z" />
+      <path d="M14.2 3.8V8.6H19" />
+    </>
+  ),
 }
+
+export type IconName = Name
 
 export function Icon({ name, size = 20, filled = false }: { name: Name; size?: number; filled?: boolean }) {
   const brand = name === 'whatsapp' || name === 'telegram'

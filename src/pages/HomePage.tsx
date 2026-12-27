@@ -59,6 +59,7 @@ export function HomePage() {
         sort: 'calificacion',
         tags: [],
         tagMode: 'todas',
+        view: '',
       }
     : null
   const results = filters ? applyFilters(catalog, filters) : catalog
