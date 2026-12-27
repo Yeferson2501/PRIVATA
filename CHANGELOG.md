@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- El aviso de mayoría de edad aparece siempre al abrir o recargar la página, en la portada y en cualquier ruta interna. La aceptación vale solo para esa carga: al navegar entre Inicio, Explorar, un anuncio o un perfil no se pide de nuevo. Se elimina la clave antigua `privata.adult.v1` de `localStorage`.
 - Las categorías pasan a **Todas**, **Escorts**, **Gigólos**, **Trans** y **Masajes**. Los anuncios de Acompañantes, Modelos, Influencers y Chicas VIP, incluidos los guardados en el navegador, se migran para no quedar con una categoría inválida.
 - El panel de filtros de Explorar y la búsqueda de la portada ya no filtran por disponibilidad. En Explorar, debajo de Plan, hay **Etiquetas**: buscador con sugerencias, chips más usados, Ver más agrupado, coincidencia de todas o Cualquiera, y un máximo de 5 etiquetas. La disponibilidad sigue visible dentro del anuncio.
 - En `/perfil/:id`, la cabecera y la tarjeta VIP muestran **WhatsApp** y **Telegram**. Si el anuncio es real y publicó ese canal, el botón abre `wa.me` o `t.me`. En perfiles de demostración, o si el canal no está configurado, un diálogo indica que no se abre un chat real ni se comparten datos.

@@ -102,18 +102,10 @@ export function writeUserAds(ads: Ad[]) {
   }
 }
 
-export function hasAdultConsent() {
+export function clearAdultConsent() {
   try {
-    return localStorage.getItem(AGE_KEY) === '1'
+    localStorage.removeItem(AGE_KEY)
   } catch {
-    return false
-  }
-}
-
-export function grantAdultConsent() {
-  try {
-    localStorage.setItem(AGE_KEY, '1')
-  } catch {
-    // La sesión sigue abierta aunque el navegador bloquee el almacenamiento.
+    // El aviso se muestra igual aunque el navegador bloquee el almacenamiento.
   }
 }
