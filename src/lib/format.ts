@@ -13,6 +13,7 @@ import {
   type ModalityId,
   type PlanId,
   type UnitId,
+  type ViewId,
 } from '../types'
 
 const money = new Intl.NumberFormat('es-CO', {
@@ -96,6 +97,10 @@ export function isContactKind(id: string): id is ContactKind {
 
 export function isPlan(id: string): id is PlanId {
   return PLANS.some((item) => item.id === id)
+}
+
+export function isView(id: string): id is ViewId {
+  return id === 'disponibles' || id === 'cerca' || id === 'nuevos'
 }
 
 /** Anuncios antiguos sin plan quedan en Plata, el plan gratuito. */

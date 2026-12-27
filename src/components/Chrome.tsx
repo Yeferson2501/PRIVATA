@@ -3,7 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { asset } from '../lib/format'
 import { useTitle } from '../lib/title'
 import { CITIES } from '../types'
-import { Icon } from './Icons'
+import { Icon, type IconName } from './Icons'
 
 const LINKS = [
   { to: '/explorar', label: 'Explorar', end: false },
@@ -11,8 +11,73 @@ const LINKS = [
   { to: '/publicar', label: 'Publicar', end: false },
 ]
 
+const MENU_PRIMARY = [
+  { to: '/', label: 'Inicio', end: true },
+  { to: '/explorar', label: 'Explorar', end: false },
+  { to: '/publicar', label: 'Publicar', end: false },
+]
+
+const MENU_TOOLS = [
+  { to: '/explorar?vista=disponibles', label: 'Disponibles Ahora', icon: 'bolt' as const },
+  { to: '/explorar?vista=cerca&categoria=escorts', label: 'Escorts Cerca de Mí', icon: 'nearby' as const },
+  { to: '/explorar?vista=nuevos', label: 'Perfiles Nuevos', icon: 'flame' as const },
+]
+
+const MENU_OTHER = [
+  { to: '/denunciar', label: 'Denunciar Contenido', icon: 'flag' as const },
+  { to: '/sobre', label: 'Sobre PRIVATA', icon: 'user' as const },
+  { to: '/blog', label: 'Lee nuestro Blog', icon: 'pen' as const },
+  { to: '/mapa-del-sitio', label: 'Mapa del Sitio', icon: 'sitemap' as const },
+  { to: '/terminos', label: 'Términos de Uso', icon: 'file' as const },
+  { to: '/privacidad', label: 'Política de Privacidad', icon: 'file' as const },
+]
+
 function linkClass({ isActive }: { isActive: boolean }) {
   return isActive ? 'nav-link active' : 'nav-link'
+}
+
+function menuItemActive(to: string, pathname: string, search: string, end?: boolean) {
+  const url = new URL(to, 'https://privata.local')
+  if (url.pathname !== pathname) return false
+  if (end && url.pathname === '/' && pathname !== '/') return false
+  const want = new URLSearchParams(url.search)
+  const have = new URLSearchParams(search)
+  if ([...want.keys()].length === 0) {
+    if (url.pathname === '/explorar') return !have.get('vista')
+    return true
+  }
+  for (const [key, value] of want) {
+    if (have.get(key) !== value) return false
+  }
+  return true
+}
+
+function MenuItem({
+  to,
+  label,
+  icon,
+  end,
+  onNavigate,
+}: {
+  to: string
+  label: string
+  icon?: IconName
+  end?: boolean
+  onNavigate: () => void
+}) {
+  const location = useLocation()
+  const active = menuItemActive(to, location.pathname, location.search, end)
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      className={active ? 'menu-link is-active' : 'menu-link'}
+      onClick={onNavigate}
+    >
+      {icon ? <Icon name={icon} size={18} /> : null}
+      <span>{label}</span>
+    </NavLink>
+  )
 }
 
 export function Header() {
@@ -37,7 +102,7 @@ export function Header() {
 
   useEffect(() => {
     setOpen(false)
-  }, [location.pathname])
+  }, [location.pathname, location.search])
 
   useEffect(() => {
     if (!open) return
@@ -81,26 +146,51 @@ export function Header() {
             type="button"
             className="menu-btn"
             aria-expanded={open}
+            aria-controls="menu-hamburguesa"
             aria-label="Acceso rápido"
             onClick={() => setOpen((current) => !current)}
           >
             <Icon name="menu" size={18} />
           </button>
           {open ? (
-            <div className="menu-pop">
-              <NavLink to="/" end className="menu-link">
-                Inicio
-              </NavLink>
-              {LINKS.map((link) => (
-                <NavLink key={link.to} to={link.to} className="menu-link">
-                  {link.label}
-                </NavLink>
+            <div className="menu-pop" id="menu-hamburguesa" role="navigation" aria-label="Menú">
+              {MENU_PRIMARY.map((link) => (
+                <MenuItem
+                  key={link.to}
+                  to={link.to}
+                  label={link.label}
+                  end={link.end}
+                  onNavigate={() => setOpen(false)}
+                />
+              ))}
+              <p className="menu-label">Herramientas</p>
+              {MENU_TOOLS.map((link) => (
+                <MenuItem
+                  key={link.to}
+                  to={link.to}
+                  label={link.label}
+                  icon={link.icon}
+                  onNavigate={() => setOpen(false)}
+                />
+              ))}
+              <p className="menu-label">Otros</p>
+              {MENU_OTHER.map((link) => (
+                <MenuItem
+                  key={link.to}
+                  to={link.to}
+                  label={link.label}
+                  icon={link.icon}
+                  onNavigate={() => setOpen(false)}
+                />
               ))}
               <p className="menu-label">Ciudades</p>
               {CITIES.map((city) => (
-                <NavLink key={city} className="menu-link" to={`/explorar?ciudad=${encodeURIComponent(city)}`}>
-                  {city}
-                </NavLink>
+                <MenuItem
+                  key={city}
+                  to={`/explorar?ciudad=${encodeURIComponent(city)}`}
+                  label={city}
+                  onNavigate={() => setOpen(false)}
+                />
               ))}
             </div>
           ) : null}
@@ -118,6 +208,9 @@ export function Footer() {
         <NavLink to="/explorar">Explorar</NavLink>
         <NavLink to="/publicar">Publicar</NavLink>
         <NavLink to="/mis-anuncios">Mis anuncios</NavLink>
+        <NavLink to="/sobre">Sobre PRIVATA</NavLink>
+        <NavLink to="/terminos">Términos</NavLink>
+        <NavLink to="/privacidad">Privacidad</NavLink>
         <NavLink to="/#discrecion">Discreción</NavLink>
       </nav>
       <p>© 2026 PRIVATA. Solo mayores de 18 años. Los anuncios de demostración son ficticios.</p>

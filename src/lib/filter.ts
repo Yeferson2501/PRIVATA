@@ -1,5 +1,6 @@
 import type { Ad, Filters, SortId } from '../types'
-import { categoryLabel, isCategory, isCity, isModality, isPlan, planLabel, planOf } from './format'
+import { isAvailableNow } from './availability'
+import { categoryLabel, isCategory, isCity, isModality, isPlan, isView, planLabel, planOf } from './format'
 import { adMatchesTags, clampSearchTags, parseTagMode, parseTagParam, tagHaystack } from './tags'
 
 const SORTS = new Set<SortId>(['recientes', 'precio-asc', 'precio-desc', 'calificacion'])
@@ -18,17 +19,20 @@ export function parseFilters(params: URLSearchParams): Filters {
   const city = params.get('ciudad') ?? ''
   const modality = params.get('modalidad') ?? ''
   const plan = params.get('plan') ?? ''
+  const view = params.get('vista') ?? ''
+  const parsedView = isView(view) ? view : ''
   return {
     q: params.get('q') ?? '',
-    category: isCategory(category) ? category : '',
+    category: parsedView === 'cerca' ? 'escorts' : isCategory(category) ? category : '',
     city: isCity(city) ? city : '',
     modality: isModality(modality) ? modality : '',
     plan: isPlan(plan) ? plan : '',
     min: parseMoney(params.get('min')),
     max: parseMoney(params.get('max')),
-    sort: SORTS.has(sort as SortId) ? (sort as SortId) : 'recientes',
+    sort: parsedView === 'nuevos' ? 'recientes' : SORTS.has(sort as SortId) ? (sort as SortId) : 'recientes',
     tags: parseTagParam(params.get('etiquetas')),
     tagMode: parseTagMode(params.get('etiquetas-modo')),
+    view: parsedView,
   }
 }
 
@@ -42,6 +46,7 @@ export function filtersToParams(filters: Filters) {
   if (filters.min != null) params.set('min', String(filters.min))
   if (filters.max != null) params.set('max', String(filters.max))
   if (filters.sort !== 'recientes') params.set('orden', filters.sort)
+  if (filters.view) params.set('vista', filters.view)
   const tags = clampSearchTags(filters.tags)
   if (tags.length > 0) params.set('etiquetas', tags.join(','))
   if (tags.length > 0 && filters.tagMode === 'cualquiera') params.set('etiquetas-modo', 'cualquiera')
@@ -62,7 +67,8 @@ export function hasActiveFilters(filters: Filters) {
       filters.min != null ||
       filters.max != null ||
       filters.sort !== 'recientes' ||
-      filters.tags.length > 0,
+      filters.tags.length > 0 ||
+      Boolean(filters.view),
   )
 }
 
@@ -86,6 +92,7 @@ export function applyFilters(ads: Ad[], filters: Filters) {
     if (min != null && ad.price < min) return false
     if (max != null && ad.price > max) return false
     if (!adMatchesTags(ad, tags, filters.tagMode)) return false
+    if (filters.view === 'disponibles' && !isAvailableNow(ad)) return false
     if (!query) return true
     const haystack = normalize(
       [

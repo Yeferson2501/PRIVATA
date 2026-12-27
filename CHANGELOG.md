@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- El menú hamburguesa queda orientado a quien explora: se quita **Mis anuncios** de ese menú (la ruta `/mis-anuncios` sigue existiendo) y se agregan **Herramientas** (Disponibles Ahora, Escorts Cerca de Mí, Perfiles Nuevos) y **Otros** (Denunciar Contenido, Sobre PRIVATA, Blog, Mapa del Sitio, Términos de Uso y Política de Privacidad), con íconos, separadores y scroll interno.
+- Disponibles Ahora, Escorts Cerca de Mí y Perfiles Nuevos abren vistas de Explorar. El panel de filtros sigue sin la sección de disponibilidad.
 - El aviso de mayoría de edad aparece siempre al abrir o recargar la página, en la portada y en cualquier ruta interna. La aceptación vale solo para esa carga: al navegar entre Inicio, Explorar, un anuncio o un perfil no se pide de nuevo. Se elimina la clave antigua `privata.adult.v1` de `localStorage`.
 - Las categorías pasan a **Todas**, **Escorts**, **Gigólos**, **Trans** y **Masajes**. Los anuncios de Acompañantes, Modelos, Influencers y Chicas VIP, incluidos los guardados en el navegador, se migran para no quedar con una categoría inválida.
 - El panel de filtros de Explorar y la búsqueda de la portada ya no filtran por disponibilidad. En Explorar, debajo de Plan, hay **Etiquetas**: buscador con sugerencias, chips más usados, Ver más agrupado, coincidencia de todas o Cualquiera, y un máximo de 5 etiquetas. La disponibilidad sigue visible dentro del anuncio.

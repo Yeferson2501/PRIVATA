@@ -11,6 +11,15 @@ import { useTitle } from './lib/title'
 import { DetailPage } from './pages/DetailPage'
 import { ExplorePage } from './pages/ExplorePage'
 import { HomePage } from './pages/HomePage'
+import {
+  AboutPage,
+  BlogPage,
+  BlogPostPage,
+  PrivacyPage,
+  ReportPage,
+  SitemapPage,
+  TermsPage,
+} from './pages/InfoPages'
 import { MinePage } from './pages/MinePage'
 import { ProfilePage } from './pages/ProfilePage'
 import { PublishPage } from './pages/PublishPage'
@@ -56,6 +65,13 @@ function Shell() {
           <Route path="/perfil/:id" element={<ProfilePage />} />
           <Route path="/publicar" element={<PublishPage />} />
           <Route path="/mis-anuncios" element={<MinePage />} />
+          <Route path="/denunciar" element={<ReportPage />} />
+          <Route path="/sobre" element={<AboutPage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:slug" element={<BlogPostPage />} />
+          <Route path="/mapa-del-sitio" element={<SitemapPage />} />
+          <Route path="/terminos" element={<TermsPage />} />
+          <Route path="/privacidad" element={<PrivacyPage />} />
           <Route path="*" element={<Missing />} />
         </Routes>
       </main>
