@@ -156,7 +156,7 @@ function ProfileView({ ad }: { ad: Ad }) {
         </div>
       </section>
 
-      <div className="profile-shell">
+      <div className={PROFILE_VIP_FEED_ENABLED ? 'profile-shell has-vip' : 'profile-shell'}>
         <header className="profile-identity">
           <div className={`profile-avatar-wrap profile-ring-${plan}${boosted ? ' is-top' : ''}`}>
             <img
@@ -201,32 +201,18 @@ function ProfileView({ ad }: { ad: Ad }) {
           </div>
         </header>
 
-        <aside
-          className="profile-vip"
-          aria-label={PROFILE_VIP_FEED_ENABLED ? 'Suscripción VIP de demostración y reserva' : 'Reserva'}
-        >
-          {PROFILE_VIP_FEED_ENABLED ? (
+        {PROFILE_VIP_FEED_ENABLED ? (
+          <aside className="profile-vip" aria-label="Suscripción VIP de demostración">
             <VipCard
-              ad={ad}
               monthly={profile.vipMonthly}
               bundle={profile.vipBundle}
               exclusiveCount={profile.exclusiveCount}
               vip={vip}
-              whatsappHref={whatsappHref}
-              telegramHref={telegramHref}
               onSubscribe={activateVip}
               onLeave={leaveVip}
-              onUnavailable={openUnavailable}
             />
-          ) : (
-            <BookingCard
-              ad={ad}
-              whatsappHref={whatsappHref}
-              telegramHref={telegramHref}
-              onUnavailable={openUnavailable}
-            />
-          )}
-        </aside>
+          </aside>
+        ) : null}
 
         <div className="profile-main">
           <div
@@ -443,35 +429,6 @@ function ServicesPanel({
   )
 }
 
-function BookingCard({
-  ad,
-  whatsappHref,
-  telegramHref,
-  onUnavailable,
-}: {
-  ad: Ad
-  whatsappHref: string | null
-  telegramHref: string | null
-  onUnavailable: (channel: ChannelId) => void
-}) {
-  return (
-    <div className="booking-card">
-      <p className="vip-kicker">Reserva</p>
-      <p className="profile-rate">
-        {cop(ad.price)} <span>/ {unitLabel(ad.unit)}</span>
-      </p>
-      <p className="meta">Anuncio activo · {ad.availability || 'Con cita previa'}</p>
-      <div className="vip-booking-actions">
-        <ChannelButton channel="whatsapp" href={whatsappHref} onUnavailable={() => onUnavailable('whatsapp')} />
-        <ChannelButton channel="telegram" href={telegramHref} onUnavailable={() => onUnavailable('telegram')} />
-        <Link className="btn btn-ghost" to={`/anuncio/${ad.id}`}>
-          Ver ficha del anuncio
-        </Link>
-      </div>
-    </div>
-  )
-}
-
 function AboutPanel({ ad, about }: { ad: Ad; about: ProfileAbout }) {
   return (
     <div className="profile-about" role="tabpanel" aria-label="Sobre mí">
@@ -572,27 +529,19 @@ function ReviewsPanel({ ad, reviews }: { ad: Ad; reviews: ProfileReview[] }) {
 }
 
 function VipCard({
-  ad,
   monthly,
   bundle,
   exclusiveCount,
   vip,
-  whatsappHref,
-  telegramHref,
   onSubscribe,
   onLeave,
-  onUnavailable,
 }: {
-  ad: Ad
   monthly: number
   bundle: number
   exclusiveCount: number
   vip: boolean
-  whatsappHref: string | null
-  telegramHref: string | null
   onSubscribe: () => void
   onLeave: () => void
-  onUnavailable: (channel: ChannelId) => void
 }) {
   return (
     <div className="vip-card">
@@ -625,20 +574,6 @@ function VipCard({
         </>
       )}
       <p className="meta">Simulación visual. No hay cobro real ni pasarela de pago.</p>
-      <div className="vip-booking">
-        <p className="vip-kicker">Reserva</p>
-        <p className="profile-rate">
-          {cop(ad.price)} <span>/ {unitLabel(ad.unit)}</span>
-        </p>
-        <p className="meta">Anuncio activo · {ad.availability || 'Con cita previa'}</p>
-        <div className="vip-booking-actions">
-          <ChannelButton channel="whatsapp" href={whatsappHref} onUnavailable={() => onUnavailable('whatsapp')} />
-          <ChannelButton channel="telegram" href={telegramHref} onUnavailable={() => onUnavailable('telegram')} />
-          <Link className="btn btn-ghost" to={`/anuncio/${ad.id}`}>
-            Ver ficha del anuncio
-          </Link>
-        </div>
-      </div>
     </div>
   )
 }
