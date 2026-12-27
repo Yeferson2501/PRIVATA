@@ -6,7 +6,7 @@ import { AdsProvider, useAds } from './context/AdsContext'
 import { FavoritesProvider } from './context/Favorites'
 import { FlightProvider, useFlight } from './context/Flight'
 import { rememberAdsListing } from './lib/adsReturn'
-import { hasAdultConsent, grantAdultConsent } from './lib/storage'
+import { clearAdultConsent } from './lib/storage'
 import { useTitle } from './lib/title'
 import { DetailPage } from './pages/DetailPage'
 import { ExplorePage } from './pages/ExplorePage'
@@ -80,9 +80,14 @@ function Missing() {
 }
 
 export function App() {
-  const [adult, setAdult] = useState(hasAdultConsent)
+  const [adult, setAdult] = useState(false)
   const [declined, setDeclined] = useState(false)
   const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+  useEffect(() => {
+    clearAdultConsent()
+  }, [])
+
   return (
     <>
       <Cursor />
@@ -99,10 +104,7 @@ export function App() {
       ) : (
         <AgeGate
           declined={declined}
-          onAccept={() => {
-            grantAdultConsent()
-            setAdult(true)
-          }}
+          onAccept={() => setAdult(true)}
           onDecline={() => setDeclined(true)}
           onBack={() => setDeclined(false)}
         />
