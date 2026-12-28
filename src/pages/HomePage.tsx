@@ -14,10 +14,10 @@ const EMPTY: SearchDraft = { city: '', category: '', min: null, max: null, q: ''
 
 type SectionId = PlanId | 'top'
 
-/** Una fila completa en escritorio: En el Top y Diamante 4, Oro 5, Plata 6. */
+/** Una fila completa en escritorio: En el Top 4, Diamante 5, Oro 5, Plata 6. */
 const PLAN_PREVIEW: Record<SectionId, number> = {
   top: 4,
-  diamante: 4,
+  diamante: 5,
   oro: 5,
   plata: 6,
 }
@@ -89,7 +89,7 @@ export function HomePage() {
     if (target === 'all') {
       if (expanded.top || expanded.diamante || expanded.oro || expanded.plata) {
         const firstExtra = document.querySelector(
-          '#plan-grid-top .portrait:nth-child(5), #plan-grid-diamante .portrait:nth-child(5), #plan-grid-oro .portrait:nth-child(6), #plan-grid-plata .portrait:nth-child(7)',
+          '#plan-grid-top .portrait:nth-child(5), #plan-grid-diamante .portrait:nth-child(6), #plan-grid-oro .portrait:nth-child(6), #plan-grid-plata .portrait:nth-child(7)',
         )
         firstExtra?.scrollIntoView({ behavior, block: 'nearest' })
       } else {

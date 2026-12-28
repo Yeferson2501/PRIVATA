@@ -166,8 +166,9 @@ export function AdGrid({
   surface?: 'top'
 }) {
   if (ads.length === 0) return null
+  const gridClass = surface === 'top' ? 'ad-grid ad-grid-top' : density ? `ad-grid ad-grid-${density}` : 'ad-grid'
   return (
-    <div className={density ? `ad-grid ad-grid-${density}` : 'ad-grid'}>
+    <div className={gridClass}>
       {ads.map((ad) => (
         <AdCard key={ad.id} ad={ad} density={density} surface={surface} />
       ))}
