@@ -183,10 +183,6 @@ function ProfileView({ ad }: { ad: Ad }) {
               {age ? <span className="badge">{age} años</span> : null}
               <span className="badge profile-presence">{profile.presence}</span>
             </p>
-            <div className="profile-actions">
-              <ChannelButton channel="whatsapp" href={whatsappHref} onUnavailable={() => openUnavailable('whatsapp')} />
-              <ChannelButton channel="telegram" href={telegramHref} onUnavailable={() => openUnavailable('telegram')} />
-            </div>
             <div className="profile-bio">
               <p>{ad.description}</p>
               <p className="profile-place">
@@ -196,7 +192,10 @@ function ProfileView({ ad }: { ad: Ad }) {
               <p className="profile-rate">
                 {cop(ad.price)} <span>/ {unitLabel(ad.unit)}</span>
               </p>
-              <TagChips tags={ad.tags} />
+            </div>
+            <div className="profile-actions">
+              <ChannelButton channel="whatsapp" href={whatsappHref} onUnavailable={() => openUnavailable('whatsapp')} />
+              <ChannelButton channel="telegram" href={telegramHref} onUnavailable={() => openUnavailable('telegram')} />
             </div>
           </div>
         </header>

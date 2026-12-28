@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- En `/perfil/:id`, las etiquetas quedan solo en la pestaña **Sobre mí**. En la cabecera, **WhatsApp** y **Telegram** aparecen debajo de la tarifa.
 - El perfil `/perfil/:id` deja de mostrar el panel lateral de **Reserva**. Los botones de WhatsApp, Telegram y **← Volver al anuncio** siguen en la cabecera. Con `PROFILE_VIP_FEED_ENABLED` apagada, el perfil usa una sola columna a ancho completo para Galería, Servicios, Sobre mí y Reseñas. Si la bandera se activa, la columna lateral muestra solo **Acceso exclusivo / Suscripción VIP**.
 - El perfil `/perfil/:id` abre en **Galería** y deja las pestañas **Galería**, **Servicios**, **Sobre mí** y **Reseñas**. **Sobre mí** muestra bio, apariencia, estilo, ciudad, zonas, disponibilidad, idiomas y etiquetas. **Reseñas** presenta calificación, autor, fecha y comentario de demostración. La pestaña **Anuncios** se elimina. El **Feed** y el bloque **Acceso exclusivo / Suscripción VIP** quedan detrás de `PROFILE_VIP_FEED_ENABLED` en `src/lib/flags.ts` (apagada por defecto): el código se conserva para reactivarlos cuando haya fondos. Con la bandera apagada, la galería muestra las fotos sin bloqueos VIP.
 - El menú hamburguesa queda orientado a quien explora: se quita **Mis anuncios** de ese menú (la ruta `/mis-anuncios` sigue existiendo) y se agregan **Herramientas** (Disponibles Ahora, Escorts Cerca de Mí, Perfiles Nuevos) y **Otros** (Denunciar Contenido, Sobre PRIVATA, Blog, Mapa del Sitio, Términos de Uso y Política de Privacidad), con íconos, separadores y scroll interno.
