@@ -1684,7 +1684,6 @@ html { scrollbar-color: #4a3038 var(--bg); }
   background: var(--surface-elevated);
   color: var(--text);
 }
-.profile-bio .tag-chips { margin-top: 4px; }
 .filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .price-field { grid-column: 1 / -1; }
 .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -1941,7 +1940,7 @@ textarea::placeholder { color: var(--muted); }
 }
 .profile-handle { color: var(--muted); font-weight: 600; }
 .profile-presence { color: #b8f0cc; }
-.profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .profile-actions .btn { min-height: 42px; }
 .btn-channel {
   min-height: 42px;
