@@ -8,7 +8,6 @@ export type Slide = {
   thumb: string
   position: string
   lines: [string, string]
-  kicker: string
   caption: string
 }
 
@@ -19,8 +18,7 @@ export const SLIDES: Slide[] = [
     thumb: asset('hero/thumb-1.webp'),
     position: '50% 50%',
     lines: ['Bienvenido a', 'Privata'],
-    kicker: 'Descubre PRIVATA',
-    caption: 'Explora anuncios de compañía discretos en las principales ciudades de Colombia.',
+    caption: 'Anuncios de compañía en las principales ciudades de Colombia.',
   },
   {
     id: 'compania',
@@ -28,8 +26,7 @@ export const SLIDES: Slide[] = [
     thumb: asset('hero/thumb-2.webp'),
     position: '50% 50%',
     lines: ['Encuentra tu', 'compañía'],
-    kicker: 'Perfiles destacados',
-    caption: 'Filtra por ciudad, categoría y etiquetas en un entorno privado para mayores de 18 años.',
+    caption: 'Filtra por ciudad, categoría y etiquetas. Solo mayores de 18 años.',
   },
   {
     id: 'colombia',
@@ -37,8 +34,7 @@ export const SLIDES: Slide[] = [
     thumb: asset('hero/thumb-3.webp'),
     position: '50% 50%',
     lines: ['Noches en', 'Colombia'],
-    kicker: 'Publica con discreción',
-    caption: 'Crea y gestiona tu anuncio en minutos, con la ficha y las tarifas bajo tu control.',
+    caption: 'Publica tu anuncio y deja la ficha y la tarifa bajo tu control.',
   },
 ]
 

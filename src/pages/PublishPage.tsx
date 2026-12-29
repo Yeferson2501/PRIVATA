@@ -237,7 +237,7 @@ function PublishForm({ editId }: { editId: string }) {
               <Field id="plan" label="Plan" error={errors.plan}>
                 <select id="plan" value={draft.plan} aria-invalid={Boolean(errors.plan)} onChange={(event) => update('plan', event.target.value as PlanId)}>
                   {PLANS.map((item) => (
-                    <option key={item.id} value={item.id}>{item.label} · {item.kicker}</option>
+                    <option key={item.id} value={item.id}>{item.label}</option>
                   ))}
                 </select>
               </Field>
@@ -296,7 +296,7 @@ function PublishForm({ editId }: { editId: string }) {
               </button>
             </form>
             <aside className="preview-col" aria-live="polite">
-              <p className="badge">Vista previa</p>
+              <p className="preview-label">Vista previa</p>
               <h2>{draft.name.trim() || 'Nombre público'}</h2>
               <p>{draft.title.trim() || 'Título del anuncio'}</p>
               <p className="meta">

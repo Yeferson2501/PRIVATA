@@ -6,7 +6,7 @@ import { SearchPill, type SearchDraft } from '../components/SearchPill'
 import { useAds } from '../context/AdsContext'
 import { topQueue } from '../lib/boost'
 import { applyFilters } from '../lib/filter'
-import { planKicker, planLabel, planOf } from '../lib/format'
+import { planLabel, planOf } from '../lib/format'
 import { useTitle } from '../lib/title'
 import { CITIES, PLANS, type Ad, type Filters, type PlanId } from '../types'
 
@@ -196,7 +196,6 @@ export function HomePage() {
             {topAds.length > 0 ? (
               <PlanSection
                 id="top"
-                kicker="Boost activo"
                 title="En el Top"
                 list={topAds}
                 preview={PLAN_PREVIEW.top}
@@ -210,7 +209,6 @@ export function HomePage() {
               <PlanSection
                 key={plan.id}
                 id={plan.id}
-                kicker={planKicker(plan.id)}
                 title={planLabel(plan.id)}
                 list={grouped[plan.id]}
                 preview={PLAN_PREVIEW[plan.id]}
@@ -253,7 +251,6 @@ export function HomePage() {
 
 function PlanSection({
   id,
-  kicker,
   title,
   list,
   preview,
@@ -263,7 +260,6 @@ function PlanSection({
   onToggle,
 }: {
   id: SectionId
-  kicker: string
   title: string
   list: Ad[]
   preview: number
@@ -279,16 +275,6 @@ function PlanSection({
     <section className={`plan-block plan-${id}`} id={`plan-block-${id}`} aria-labelledby={`plan-${id}`}>
       <div className="section-head plan-head">
         <div className="plan-copy">
-          <p className="plan-kicker">
-            {id === 'top' ? (
-              <>
-                <span className="boost-live-dot" aria-hidden="true" />
-                Boost activo · 30 min
-              </>
-            ) : (
-              kicker
-            )}
-          </p>
           <h3 id={`plan-${id}`}>{title}</h3>
         </div>
         {canExpand ? (

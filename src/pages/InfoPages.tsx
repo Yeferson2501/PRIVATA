@@ -53,7 +53,7 @@ export function AboutPage() {
             Ir a Explorar
           </Link>
           <Link className="btn btn-ghost" to="/blog">
-            Lee nuestro Blog
+            Blog
           </Link>
         </div>
       </div>
@@ -180,7 +180,7 @@ export function SitemapPage() {
               <Link to="/sobre">Sobre PRIVATA</Link>
             </li>
             <li>
-              <Link to="/blog">Lee nuestro Blog</Link>
+              <Link to="/blog">Blog</Link>
             </li>
             <li>
               <Link to="/terminos">Términos de Uso</Link>
@@ -203,7 +203,7 @@ export function SitemapPage() {
 
 export function BlogPage() {
   return (
-    <InfoShell title="Lee nuestro Blog" lead="Notas cortas para explorar con más contexto y discreción.">
+    <InfoShell title="Blog" lead="Notas para explorar con más contexto y discreción.">
       <div className="blog-list">
         {BLOG_POSTS.map((post) => (
           <article key={post.slug} className="blog-card">
@@ -212,7 +212,7 @@ export function BlogPage() {
               <Link to={`/blog/${post.slug}`}>{post.title}</Link>
             </h2>
             <p>{post.excerpt}</p>
-            <Link className="pill-link" to={`/blog/${post.slug}`}>
+            <Link className="blog-more" to={`/blog/${post.slug}`}>
               Leer nota
             </Link>
           </article>

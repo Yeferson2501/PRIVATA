@@ -13,47 +13,10 @@ type Wipe = { from: number; to: number }
 const TONES = ['plum', 'peach', 'wine'] as const
 
 const SCENES = [
-  {
-    tone: TONES[0],
-    mark: '01',
-    note: 'Noche 01',
-    city: 'Bogotá',
-    coords: '4.7110° N  ·  74.0721° W',
-    meta: 'Altiplano  ·  colección privada',
-  },
-  {
-    tone: TONES[1],
-    mark: '02',
-    note: 'Noche 02',
-    city: 'Medellín',
-    coords: '6.2476° N  ·  75.5658° W',
-    meta: 'Valle  ·  perfiles destacados',
-  },
-  {
-    tone: TONES[2],
-    mark: '03',
-    note: 'Noche 03',
-    city: 'Cartagena',
-    coords: '10.3910° N  ·  75.4794° W',
-    meta: 'Caribe  ·  noches en la costa',
-  },
+  { tone: TONES[0], city: 'Bogotá' },
+  { tone: TONES[1], city: 'Medellín' },
+  { tone: TONES[2], city: 'Cartagena' },
 ] as const
-
-const BOKEH = [
-  { x: 8, y: 18, s: 128, hue: '255, 142, 114', a: 0.72, blur: 12 },
-  { x: 18, y: 30, s: 28, hue: '255, 247, 242', a: 0.95, blur: 0 },
-  { x: 5, y: 44, s: 16, hue: '255, 77, 147', a: 0.95, blur: 0 },
-  { x: 24, y: 12, s: 44, hue: '255, 194, 168', a: 0.85, blur: 2 },
-  { x: 36, y: 8, s: 14, hue: '255, 255, 255', a: 0.8, blur: 0 },
-  { x: 70, y: 10, s: 96, hue: '227, 13, 114', a: 0.5, blur: 14 },
-  { x: 84, y: 20, s: 22, hue: '255, 208, 226', a: 0.95, blur: 0 },
-  { x: 92, y: 14, s: 12, hue: '255, 255, 255', a: 0.9, blur: 0 },
-  { x: 78, y: 28, s: 18, hue: '255, 142, 114', a: 0.9, blur: 1 },
-  { x: 10, y: 68, s: 64, hue: '255, 77, 147', a: 0.48, blur: 8 },
-  { x: 16, y: 78, s: 18, hue: '255, 194, 168', a: 0.9, blur: 0 },
-  { x: 90, y: 64, s: 26, hue: '255, 208, 226', a: 0.75, blur: 1 },
-  { x: 62, y: 78, s: 36, hue: '255, 142, 114', a: 0.55, blur: 4 },
-]
 
 type Cast = {
   atmo: HTMLElement | null
@@ -117,69 +80,10 @@ function segment(p: number, start: number, end: number) {
   return (p - start) / (end - start)
 }
 
-function HeroAtmosphere({ tone, mark, variant }: { tone: (typeof TONES)[number]; mark: string; variant: number }) {
+function HeroAtmosphere({ tone }: { tone: (typeof TONES)[number] }) {
   return (
     <div className="atmo" data-atmo>
       <div className={`plate tone-${tone}`} />
-      <div className={`plane-scroll plane-far tone-${tone}`} data-hero-far aria-hidden="true">
-        <div className="plane-shift plane-shift-far" data-plane="far">
-          <div className="plane-art">
-            <div className="glow glow-a" />
-            <div className="glow glow-b" />
-            <div className="glow glow-c" />
-            <div className="beam beam-a" />
-            <div className="beam beam-b" />
-            <div className="beam beam-c" />
-            <div className="velvet" />
-            <div className="horizon">
-              <span /><span /><span /><span /><span /><span /><span />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="plane-scroll plane-mid" data-hero-mid aria-hidden="true">
-        <div className="plane-shift plane-shift-mid" data-plane="mid">
-          <div className="plane-art">
-            <div className="editorial-grid" />
-            <svg className="orbits" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-              <circle cx="210" cy="250" r="168" fill="none" stroke="rgba(255,194,168,0.72)" strokeWidth="1.35" />
-              <circle cx="210" cy="250" r="248" fill="none" stroke="rgba(255,77,147,0.45)" strokeWidth="1.15" />
-              <circle cx="980" cy="190" r="150" fill="none" stroke="rgba(255,255,255,0.42)" strokeWidth="1.2" />
-              <circle cx="860" cy="360" r="300" fill="none" stroke="rgba(255,77,147,0.38)" strokeWidth="1.15" />
-              <path d="M48 150 H250" stroke="rgba(255,247,242,0.55)" strokeWidth="1.15" />
-              <path d="M48 150 V310" stroke="rgba(255,247,242,0.4)" strokeWidth="1.15" />
-              <path d="M760 640 H1160" stroke="rgba(255,194,168,0.45)" strokeWidth="1.1" />
-              <path d="M150 90 V460" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
-              <path d="M1040 120 V640" stroke="rgba(255,77,147,0.4)" strokeWidth="1.1" />
-            </svg>
-            <span className="hero-mark">{mark}</span>
-          </div>
-        </div>
-      </div>
-      <div className="plane-scroll plane-accent" data-hero-accent aria-hidden="true">
-        <div className="plane-shift plane-shift-accent" data-plane="accent">
-          <div className="plane-art">
-            <div className="bokeh">
-              {BOKEH.map((orb) => (
-                <span
-                  key={`${orb.x}-${orb.y}`}
-                  className="bokeh-orb"
-                  style={{
-                    left: `${orb.x + variant * 2.4}%`,
-                    top: `${orb.y + variant * 1.6}%`,
-                    width: orb.s,
-                    height: orb.s,
-                    filter: orb.blur ? `blur(${orb.blur}px)` : undefined,
-                    background: `radial-gradient(circle, rgba(${orb.hue}, ${orb.a}) 0%, rgba(${orb.hue}, ${orb.a * 0.45}) 38%, transparent 70%)`,
-                    animationDelay: `${-variant * 1.4 - orb.x / 12}s`,
-                    animationDuration: `${11 + (orb.s % 7)}s`,
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }
@@ -455,13 +359,9 @@ export function HeroStage({ paused }: { paused: boolean }) {
               }}
               aria-hidden={!live}
             >
-              <HeroAtmosphere tone={sceneItem.tone} mark={sceneItem.mark} variant={slideIndex} />
+              <HeroAtmosphere tone={sceneItem.tone} />
               <aside className={`dossier dossier-${slideIndex}`}>
-                <p className="dossier-kicker">{sceneItem.note}</p>
                 <p className="dossier-city">{sceneItem.city}</p>
-                <p className="dossier-coords">{sceneItem.coords}</p>
-                <span className="dossier-rule" />
-                <p className="dossier-meta">{sceneItem.meta}</p>
               </aside>
               <div className="slide-media">
                 <div className="photo-scroll" data-hero-photo>
@@ -470,12 +370,6 @@ export function HeroStage({ paused }: { paused: boolean }) {
                       <div className="photo-ken" data-model>
                         <div className="photo-frame" data-shot={slideIndex + 1}>
                           <img src={item.image} alt="" style={{ objectPosition: item.position }} />
-                        </div>
-                        <div className="photo-lights" aria-hidden="true">
-                          <span className="photo-beam photo-beam-a" />
-                          <span className="photo-beam photo-beam-b" />
-                          <span className="photo-rim" />
-                          <span className="photo-glow" />
                         </div>
                       </div>
                     </div>
@@ -489,23 +383,12 @@ export function HeroStage({ paused }: { paused: boolean }) {
         })}
       </div>
 
-      <div className="hero-brackets" data-hero-frame aria-hidden="true">
-        <span /><span /><span /><span />
-      </div>
-
-      <div className="mist-anchor" data-hero-mist="low">
-        <div className="mist-cloud mist-low" />
-      </div>
-      <div className="mist-anchor mist-high-anchor" data-hero-mist="high">
-        <div className="mist-cloud mist-high" />
-      </div>
       <div className="hero-fade" />
 
       <div className="rail" data-hero-rail>
         <div className="rail-copy" style={{ top: ring.y }}>
           <span className="rail-bar" aria-hidden="true" />
           <div className="rail-caption" key={slide.id}>
-            <p className="rail-kicker">{slide.kicker}</p>
             <p>{slide.caption}</p>
           </div>
         </div>
@@ -535,7 +418,6 @@ export function HeroStage({ paused }: { paused: boolean }) {
 
       <div className="hero-mobile">
         <div className="rail-caption" key={`m-${slide.id}`}>
-          <p className="rail-kicker">{slide.kicker}</p>
           <p>{slide.caption}</p>
         </div>
         <div className="dots" role="tablist" aria-label="Escenas">
