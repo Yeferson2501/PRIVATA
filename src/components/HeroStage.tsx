@@ -1,67 +1,24 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { asset } from '../lib/format'
-import { SLIDES } from '../lib/media'
+import { SALON, SLIDES } from '../lib/media'
 import { easeInOutQuint, lerp, useReducedMotion } from '../lib/motion'
 
 const AUTO_MS = 4000
-const TRANSITION_MS = 1120
+const TRANSITION_MS = 920
 const LERP_SCROLL = 0.16
 const LERP_POINTER = 0.14
 const LERP_EPS = 0.0008
 
 type Wipe = { from: number; to: number }
 
-const TONES = ['plum', 'peach', 'wine'] as const
-
-const SCENES = [
-  {
-    tone: TONES[0],
-    city: 'Bogotá',
-    far: asset('hero/far-bogota.webp'),
-  },
-  {
-    tone: TONES[1],
-    city: 'Medellín',
-    far: asset('hero/far-medellin.webp'),
-  },
-  {
-    tone: TONES[2],
-    city: 'Cartagena',
-    far: asset('hero/far-cartagena.webp'),
-  },
-] as const
-
-const SATIN = asset('hero/mid-satin.webp')
-const CURTAIN_LEFT = asset('hero/near-cortina-izq.webp')
-const CURTAIN_RIGHT = asset('hero/near-cortina-der.webp')
-
 type Cast = {
-  atmo: HTMLElement | null
-  far: HTMLElement | null
-  mid: HTMLElement | null
-  accent: HTMLElement | null
-  drift: HTMLElement | null
   photo: HTMLElement | null
   title: HTMLElement | null
-  dossier: HTMLElement | null
 }
 
-function cityPlane(visual: HTMLElement | null, index: number) {
-  return visual?.querySelector<HTMLElement>(`[data-city-plane="${index}"]`) ?? null
-}
-
-function castOf(slide: HTMLElement | null, visual: HTMLElement | null, index: number): Cast {
-  const pick = (selector: string) => slide?.querySelector<HTMLElement>(selector) ?? null
-  const plane = cityPlane(visual, index)
+function castOf(slide: HTMLElement | null): Cast {
   return {
-    atmo: plane,
-    far: plane?.querySelector<HTMLElement>('[data-plane="far"]') ?? null,
-    mid: visual?.querySelector<HTMLElement>('[data-plane="mid"]') ?? null,
-    accent: visual?.querySelector<HTMLElement>('[data-plane="accent"]') ?? null,
-    drift: pick('[data-plane="photo"]'),
-    photo: pick('[data-model]'),
-    title: pick('.hero-title'),
-    dossier: pick('.dossier'),
+    photo: slide?.querySelector<HTMLElement>('[data-model]') ?? null,
+    title: slide?.querySelector<HTMLElement>('.hero-title') ?? null,
   }
 }
 
@@ -77,30 +34,15 @@ function fade(node: HTMLElement | null, opacity: number) {
   node.style.opacity = opacity <= 0.001 ? '0' : opacity.toFixed(4)
 }
 
-function drift(node: HTMLElement | null, amount: number, progress: number, dir: number, lift: number) {
-  if (!node) return
-  node.style.setProperty('--dx', (dir * amount * progress).toFixed(3))
-  node.style.setProperty('--dy', (dir * amount * lift * progress).toFixed(3))
-}
-
 function clearMotion(node: HTMLElement | null) {
   if (!node) return
   node.style.opacity = ''
   node.style.visibility = ''
-  node.style.removeProperty('--dx')
-  node.style.removeProperty('--dy')
-  node.style.removeProperty('--ds')
 }
 
 function clearCast(cast: Cast) {
-  for (const node of Object.values(cast)) clearMotion(node)
-}
-
-function clearCities(visual: HTMLElement | null) {
-  visual?.querySelectorAll<HTMLElement>('[data-city-plane]').forEach((plane) => {
-    clearMotion(plane)
-    clearMotion(plane.querySelector<HTMLElement>('[data-plane="far"]'))
-  })
+  clearMotion(cast.photo)
+  clearMotion(cast.title)
 }
 
 function segment(p: number, start: number, end: number) {
@@ -163,12 +105,13 @@ export function HeroStage({ paused }: { paused: boolean }) {
   }, [])
 
   useEffect(() => {
-    const later = SCENES.slice(1).map((scene) => scene.far)
     const warm = () => {
-      for (const src of later) {
+      for (const slide of SLIDES.slice(1)) {
         const image = new Image()
         image.decoding = 'async'
-        image.src = src
+        image.srcset = slide.imageSrcSet
+        image.sizes = slide.imageSizes
+        image.src = slide.image
       }
     }
     const idle = window.requestIdleCallback
@@ -181,56 +124,33 @@ export function HeroStage({ paused }: { paused: boolean }) {
   }, [])
 
   useLayoutEffect(() => {
-    const visual = visualRef.current
     const slides = slideRefs.current
     if (!wipe) {
-      slides.forEach((slide, slideIndex) => clearCast(castOf(slide, visual, slideIndex)))
-      clearCities(visual)
+      slides.forEach((slide) => clearCast(castOf(slide)))
       return
     }
 
-    const outgoing = castOf(slides[wipe.from] ?? null, visual, wipe.from)
-    const incoming = castOf(slides[wipe.to] ?? null, visual, wipe.to)
-    slides.forEach((slide, slideIndex) => clearCast(castOf(slide, visual, slideIndex)))
-    clearCities(visual)
+    const outgoing = castOf(slides[wipe.from] ?? null)
+    const incoming = castOf(slides[wipe.to] ?? null)
+    slides.forEach((slide) => clearCast(castOf(slide)))
     paint(outgoing.photo, 1)
-    paint(outgoing.atmo, 1)
     fade(outgoing.title, 1)
-    fade(outgoing.dossier, 1)
     paint(incoming.photo, 0)
-    paint(incoming.atmo, 0)
     fade(incoming.title, 0)
-    fade(incoming.dossier, 0)
 
     const started = performance.now()
     let frame = 0
     const step = (now: number) => {
       const raw = Math.min(1, (now - started) / TRANSITION_MS)
-      const travel = easeInOutQuint(raw)
-      const modelOut = easeInOutQuint(segment(raw, 0, 0.26))
-      const modelIn = easeInOutQuint(segment(raw, 0.3, 0.94))
-      const atmoOut = easeInOutQuint(segment(raw, 0.18, 0.7))
-      const atmoIn = easeInOutQuint(segment(raw, 0.14, 0.66))
-      const copyOut = easeInOutQuint(segment(raw, 0, 0.22))
-      const copyIn = easeInOutQuint(segment(raw, 0.24, 0.58))
+      const modelOut = easeInOutQuint(segment(raw, 0, 0.42))
+      const modelIn = easeInOutQuint(segment(raw, 0.5, 1))
+      const copyOut = easeInOutQuint(segment(raw, 0, 0.28))
+      const copyIn = easeInOutQuint(segment(raw, 0.46, 0.78))
 
-      paint(outgoing.photo, modelOut >= 1 ? 0 : (1 - modelOut) ** 2)
+      paint(outgoing.photo, 1 - modelOut)
       paint(incoming.photo, modelIn)
-      paint(outgoing.atmo, 1 - atmoOut)
-      paint(incoming.atmo, atmoIn)
       fade(outgoing.title, 1 - copyOut)
-      fade(outgoing.dossier, 1 - copyOut)
       fade(incoming.title, copyIn)
-      fade(incoming.dossier, copyIn)
-
-      drift(outgoing.far, 2.2, travel, -1, 0.28)
-      drift(outgoing.drift, 0, modelOut, -1, 0.2)
-      if (outgoing.drift) outgoing.drift.style.setProperty('--ds', (1 + modelOut * 0.05).toFixed(4))
-
-      const arrive = 1 - travel
-      drift(incoming.far, 2.2, arrive, 1, 0.28)
-      drift(incoming.drift, 0, 1 - modelIn, 1, 0.18)
-      if (incoming.drift) incoming.drift.style.setProperty('--ds', (1 + (1 - modelIn) * 0.06).toFixed(4))
 
       if (raw < 1) {
         frame = requestAnimationFrame(step)
@@ -239,14 +159,8 @@ export function HeroStage({ paused }: { paused: boolean }) {
 
       paint(outgoing.photo, 0)
       fade(outgoing.title, 0)
-      fade(outgoing.dossier, 0)
       paint(incoming.photo, 1)
-      paint(incoming.atmo, 1)
       fade(incoming.title, 1)
-      fade(incoming.dossier, 1)
-      drift(incoming.far, 2.2, 0, 1, 0.28)
-      drift(incoming.drift, 0, 0, 1, 0.18)
-      if (incoming.drift) incoming.drift.style.setProperty('--ds', '1')
       indexRef.current = wipe.to
       wipeRef.current = null
       setIndex(wipe.to)
@@ -267,8 +181,6 @@ export function HeroStage({ paused }: { paused: boolean }) {
     const visual = visualRef.current
     if (!visual || reduce) return
     const far = [...visual.querySelectorAll<HTMLElement>('[data-hero-far]')]
-    const mid = [...visual.querySelectorAll<HTMLElement>('[data-hero-mid]')]
-    const accent = [...visual.querySelectorAll<HTMLElement>('[data-hero-accent]')]
     const photos = [...visual.querySelectorAll<HTMLElement>('[data-hero-photo]')]
     const rail = visual.querySelector<HTMLElement>('[data-hero-rail]')
     const compact = window.matchMedia('(max-width: 1000px)')
@@ -276,18 +188,13 @@ export function HeroStage({ paused }: { paused: boolean }) {
     let current = window.scrollY
     let target = current
     let visible = true
-    const factors = () =>
-      compact.matches
-        ? { far: 0.05, mid: 0.14, accent: 0.26 }
-        : { far: 0.1, mid: 0.26, accent: 0.46 }
+    const factors = () => (compact.matches ? { far: 0.028, photo: 0.012 } : { far: 0.05, photo: 0.02 })
     const apply = (y: number) => {
       const depth = factors()
       const vh = window.innerHeight || 1
       visual.style.setProperty('--sy', `${y.toFixed(2)}px`)
       for (const node of far) node.style.transform = `translate3d(0, ${(y * depth.far).toFixed(2)}px, 0)`
-      for (const node of mid) node.style.transform = `translate3d(0, ${(y * depth.mid).toFixed(2)}px, 0)`
-      for (const node of accent) node.style.transform = `translate3d(0, ${(y * depth.accent).toFixed(2)}px, 0)`
-      for (const node of photos) node.style.transform = `translate3d(0, ${(y * depth.mid).toFixed(2)}px, 0)`
+      for (const node of photos) node.style.transform = `translate3d(0, ${(y * depth.photo).toFixed(2)}px, 0)`
       if (rail) rail.style.opacity = String(1 - Math.min(1, y / (vh * 0.5)))
     }
     const tick = () => {
@@ -431,15 +338,14 @@ export function HeroStage({ paused }: { paused: boolean }) {
       const active = parseFloat(style.getPropertyValue('--thumb-active')) || 140
       const gap = parseFloat(style.getPropertyValue('--thumb-gap')) || 16
       const thumbTop = shown * (idle + gap) + active / 2
-      const railTop = root.parentElement?.getBoundingClientRect().top ?? 0
-      const copyH = root.parentElement?.querySelector('.rail-caption')?.getBoundingClientRect().height || 42
-      const skyTop = shown === 2 ? 198 : 154
+      const railBox = root.parentElement?.getBoundingClientRect()
+      const skyTop = 132
       setRing({
         x: active / 2,
         y: thumbTop,
         s: active,
       })
-      setCopyTop(shown === 0 ? thumbTop : skyTop + copyH / 2 - railTop)
+      setCopyTop(railBox ? skyTop - railBox.top + 21 : thumbTop)
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -451,39 +357,21 @@ export function HeroStage({ paused }: { paused: boolean }) {
 
   return (
     <div className="hero-visual" ref={visualRef} data-scene={slide.id} data-auto={AUTO_MS}>
-      <div className="hero-suite" aria-hidden="true">
-        <div className={`plate tone-${(SCENES[shown] ?? SCENES[0]).tone}`} />
-        {SCENES.map((scene, sceneIndex) => {
-          return (
-            <div
-              key={scene.city}
-              className={sceneIndex === shown ? 'suite-city-plane is-on' : 'suite-city-plane'}
-              data-city-plane={sceneIndex}
-              data-atmo
-            >
-              <div className="plane-scroll" data-hero-far>
-                <div className="plane-shift plane-shift-far" data-plane="far">
-                  <img
-                    className="suite-city"
-                    data-city={scene.city}
-                    src={scene.far}
-                    alt=""
-                    width={1280}
-                    height={720}
-                    decoding="async"
-                    loading={sceneIndex === 0 ? 'eager' : 'lazy'}
-                    fetchPriority={sceneIndex === 0 ? 'high' : 'low'}
-                  />
-                </div>
-              </div>
-            </div>
-          )
-        })}
-        <div className="suite-read" />
-        <div className="suite-mid">
-          <div className="plane-scroll" data-hero-mid>
-            <div className="plane-shift plane-shift-mid" data-plane="mid">
-              <img className="suite-satin" src={SATIN} alt="" width={1280} height={217} decoding="async" />
+      <div className="hero-salon" aria-hidden="true">
+        <div className="plane-scroll" data-hero-far>
+          <div className="plane-shift plane-shift-far">
+            <div className="salon-plane">
+              <img
+                className="salon-bg"
+                src={SALON.src}
+                srcSet={SALON.srcSet}
+                sizes={SALON.sizes}
+                alt=""
+                width={SALON.width}
+                height={SALON.height}
+                decoding="async"
+                fetchPriority="high"
+              />
             </div>
           </div>
         </div>
@@ -491,7 +379,6 @@ export function HeroStage({ paused }: { paused: boolean }) {
 
       <div className="hero-stack" data-hero-stack>
         {SLIDES.map((item, slideIndex) => {
-          const sceneItem = SCENES[slideIndex] ?? SCENES[0]
           const live = wipe ? wipe.to === slideIndex : index === slideIndex
           const out = wipe?.from === slideIndex
           const className = ['slide', live ? 'is-live' : '', out ? 'is-out' : '', wipe && wipe.to === slideIndex ? 'is-wiping' : '']
@@ -506,22 +393,25 @@ export function HeroStage({ paused }: { paused: boolean }) {
               }}
               aria-hidden={!live}
             >
-              <aside className={`dossier dossier-${slideIndex}`}>
-                <p className="dossier-city">{sceneItem.city}</p>
-              </aside>
               <div className="slide-media">
                 <div className="photo-scroll" data-hero-photo>
                   <div className="photo-parallax">
-                    <div className="photo-drift" data-plane="photo">
-                      <div className="photo-ken" data-model>
-                        <div className="photo-frame" data-shot={slideIndex + 1}>
-                          <img src={item.image} alt="" style={{ objectPosition: item.position }} />
-                        </div>
+                    <div className="salon-plane">
+                      <div className="photo-frame" data-shot={slideIndex + 1} data-model>
+                        <img
+                          src={item.image}
+                          srcSet={item.imageSrcSet}
+                          sizes={item.imageSizes}
+                          alt=""
+                          width={item.width}
+                          height={item.height}
+                          decoding="async"
+                          fetchPriority={slideIndex === 0 ? 'high' : 'low'}
+                        />
                       </div>
                     </div>
                   </div>
                 </div>
-                <div className="slide-grade" />
               </div>
               <HeroTitle lines={item.lines} />
             </div>
@@ -529,29 +419,7 @@ export function HeroStage({ paused }: { paused: boolean }) {
         })}
       </div>
 
-      <div className="suite-near" aria-hidden="true">
-        <div className="plane-scroll" data-hero-accent>
-          <div className="plane-shift plane-shift-accent" data-plane="accent">
-            <img
-              className="suite-curtain suite-curtain-izq"
-              src={CURTAIN_LEFT}
-              alt=""
-              width={275}
-              height={720}
-              decoding="async"
-            />
-            <img
-              className="suite-curtain suite-curtain-der"
-              src={CURTAIN_RIGHT}
-              alt=""
-              width={276}
-              height={720}
-              decoding="async"
-            />
-          </div>
-        </div>
-      </div>
-
+      <div className="hero-copy-scrim" aria-hidden="true" />
       <div className="hero-fade" />
 
       <div className="rail" data-hero-rail>
@@ -579,7 +447,7 @@ export function HeroStage({ paused }: { paused: boolean }) {
               aria-current={slideIndex === shown}
               onClick={() => begin(slideIndex)}
             >
-              <img src={item.thumb} alt="" />
+              <img src={item.thumb} alt="" width={400} height={400} />
             </button>
           ))}
         </div>
