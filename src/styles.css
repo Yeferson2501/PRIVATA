@@ -358,7 +358,7 @@ html { scrollbar-color: #4a3038 var(--bg); }
   width: min(52vw, 640px);
   height: min(42vh, 360px);
   pointer-events: none;
-  background: linear-gradient(115deg, rgba(10, 6, 8, 0.46), rgba(10, 6, 8, 0.16) 46%, transparent 74%);
+  background: radial-gradient(ellipse 68% 68% at 0% 0%, rgba(10, 6, 8, 0.5) 0%, rgba(10, 6, 8, 0.2) 42%, transparent 100%);
 }
 .hero-title {
   position: absolute;
