@@ -60,10 +60,6 @@ export function planLabel(id: string) {
   return PLANS.find((item) => item.id === id)?.label ?? id
 }
 
-export function planKicker(id: string) {
-  return PLANS.find((item) => item.id === id)?.kicker ?? ''
-}
-
 export function isCategory(id: string): id is CategoryId {
   return CATEGORIES.some((item) => item.id === id)
 }

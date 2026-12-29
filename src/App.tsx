@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { AgeGate, BottomNav, Footer, Header } from './components/Chrome'
-import { Cursor } from './components/Cursor'
 import { AdsProvider, useAds } from './context/AdsContext'
 import { FavoritesProvider } from './context/Favorites'
 import { FlightProvider, useFlight } from './context/Flight'
@@ -106,7 +105,6 @@ export function App() {
 
   return (
     <>
-      <Cursor />
       {adult ? (
         <FavoritesProvider>
           <AdsProvider>

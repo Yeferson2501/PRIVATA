@@ -180,8 +180,10 @@ function ProfileView({ ad }: { ad: Ad }) {
               <span className={`badge-plan badge-plan-${plan}`}>{planLabel(plan)}</span>
               {boosted ? <span className="badge-top">TOP</span> : null}
               <span className={ad.demo ? 'badge badge-demo' : 'badge'}>{ad.demo ? 'Demostración' : 'Tu anuncio'}</span>
-              {age ? <span className="badge">{age} años</span> : null}
-              <span className="badge profile-presence">{profile.presence}</span>
+            </p>
+            <p className="profile-facts">
+              {age ? <span>{age} años</span> : null}
+              <span className="profile-presence">{profile.presence}</span>
             </p>
             <div className="profile-bio">
               <p>{ad.description}</p>
@@ -544,7 +546,6 @@ function VipCard({
 }) {
   return (
     <div className="vip-card">
-      <p className="vip-kicker">Acceso exclusivo</p>
       <h2>Suscripción VIP</h2>
       <p className="vip-price">
         {cop(monthly)} <span>/ mes</span>
