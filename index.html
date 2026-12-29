@@ -13,10 +13,24 @@
     <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%brand/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="%BASE_URL%brand/favicon-64.png" />
     <link rel="apple-touch-icon" href="%BASE_URL%brand/apple-touch-icon.png" />
-    <link rel="preload" as="image" href="%BASE_URL%hero/far-bogota.webp" />
-    <link rel="preload" as="image" href="%BASE_URL%hero/mid-satin.webp" />
-    <link rel="preload" as="image" href="%BASE_URL%hero/near-cortina-izq.webp" />
-    <link rel="preload" as="image" href="%BASE_URL%hero/near-cortina-der.webp" />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="%BASE_URL%hero/fondo-salon.webp"
+      imagesrcset="%BASE_URL%hero/fondo-salon-1920.webp 1920w, %BASE_URL%hero/fondo-salon.webp 3840w"
+      imagesizes="max(124vw, 210vh)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="%BASE_URL%hero/slide-1.webp"
+      imagesrcset="%BASE_URL%hero/slide-1-1000.webp 1000w, %BASE_URL%hero/slide-1.webp 2000w"
+      imagesizes="(max-width: 640px) 86vw, (max-width: 1000px) min(64vw, 520px), (max-width: 1200px) min(48vw, 640px), min(46vw, 700px)"
+      fetchpriority="high"
+    />
     <script>
       // GitHub Pages sirve 404.html en rutas profundas y redirige a /PRIVATA/?/ruta.
       // Este script restaura la ruta antes de que cargue la aplicación.

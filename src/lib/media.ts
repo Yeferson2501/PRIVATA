@@ -2,11 +2,25 @@ import { asset } from './format'
 
 export type Cover = { src: string; position: string }
 
+export const SALON = {
+  src: asset('hero/fondo-salon-1920.webp'),
+  srcSet: `${asset('hero/fondo-salon-1920.webp')} 1920w, ${asset('hero/fondo-salon.webp')} 3840w`,
+  sizes: 'max(124vw, 210vh)',
+  width: 3840,
+  height: 2160,
+} as const
+
+export const MODEL_SIZES =
+  '(max-width: 640px) 86vw, (max-width: 1000px) min(64vw, 520px), (max-width: 1200px) min(48vw, 640px), min(46vw, 700px)'
+
 export type Slide = {
   id: string
   image: string
+  imageSrcSet: string
+  imageSizes: string
+  width: number
+  height: number
   thumb: string
-  position: string
   lines: [string, string]
   caption: string
 }
@@ -15,24 +29,33 @@ export const SLIDES: Slide[] = [
   {
     id: 'bienvenida',
     image: asset('hero/slide-1.webp'),
+    imageSrcSet: `${asset('hero/slide-1-1000.webp')} 1000w, ${asset('hero/slide-1.webp')} 2000w`,
+    imageSizes: MODEL_SIZES,
+    width: 2000,
+    height: 1862,
     thumb: asset('hero/thumb-1.webp'),
-    position: '50% 50%',
     lines: ['Bienvenido a', 'Privata'],
     caption: 'Anuncios de compañía en las principales ciudades de Colombia.',
   },
   {
     id: 'compania',
     image: asset('hero/slide-2.webp'),
+    imageSrcSet: `${asset('hero/slide-2-1000.webp')} 1000w, ${asset('hero/slide-2.webp')} 2000w`,
+    imageSizes: MODEL_SIZES,
+    width: 2000,
+    height: 1435,
     thumb: asset('hero/thumb-2.webp'),
-    position: '50% 50%',
     lines: ['Encuentra tu', 'compañía'],
     caption: 'Filtra por ciudad, categoría y etiquetas. Solo mayores de 18 años.',
   },
   {
     id: 'colombia',
     image: asset('hero/slide-3.webp'),
+    imageSrcSet: `${asset('hero/slide-3-1000.webp')} 1000w, ${asset('hero/slide-3.webp')} 2000w`,
+    imageSizes: MODEL_SIZES,
+    width: 2000,
+    height: 1201,
     thumb: asset('hero/thumb-3.webp'),
-    position: '50% 50%',
     lines: ['Noches en', 'Colombia'],
     caption: 'Publica tu anuncio y deja la ficha y la tarifa bajo tu control.',
   },
