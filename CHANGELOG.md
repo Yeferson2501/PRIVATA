@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- El hero de inicio pasa a una suite de noche: ciudad al fondo, cama de satén y cortinas de terciopelo, con parallax por scroll y, en escritorio, por puntero. Al cambiar de escena cambia la ciudad; la cama y las cortinas permanecen.
 - Se recorta el aspecto genérico del sitio: se quitan antetítulos en mayúsculas, texto en degradado, grilla y brillos decorativos del hero, cursor personalizado y halos de las tarjetas. La paleta nocturna, los planes y los flujos se mantienen.
 - En `/perfil/:id`, las etiquetas quedan solo en la pestaña **Sobre mí**. En la cabecera, **WhatsApp** y **Telegram** aparecen debajo de la tarifa.
 - El perfil `/perfil/:id` deja de mostrar el panel lateral de **Reserva**. Los botones de WhatsApp, Telegram y **← Volver al anuncio** siguen en la cabecera. Con `PROFILE_VIP_FEED_ENABLED` apagada, el perfil usa una sola columna a ancho completo para Galería, Servicios, Sobre mí y Reseñas. Si la bandera se activa, la columna lateral muestra solo **Acceso exclusivo / Suscripción VIP**.

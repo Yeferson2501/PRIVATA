@@ -289,38 +289,47 @@ html { scrollbar-color: #4a3038 var(--bg); }
 .atmo,
 .plate,
 .plane-scroll,
-.plane-shift { position: absolute; inset: 0; }
-.slide { overflow: hidden; isolation: isolate; }
+.plane-shift,
+.hero-suite,
+.suite-city-plane,
+.suite-mid,
+.suite-near,
+.suite-read { position: absolute; inset: 0; }
+.slide { overflow: hidden; isolation: isolate; background: transparent; }
 .photo-scroll,
 .photo-parallax,
 .photo-drift,
-.photo-ken {
+.photo-ken,
+.plane-scroll,
+.plane-shift-far,
+.plane-shift-mid,
+.plane-shift-accent {
   will-change: transform;
 }
 .photo-parallax {
-  transform: none;
+  transform: translate3d(calc(var(--mx, 0) * 12%), calc(var(--my, 0) * 7.4%), 0);
 }
 .photo-drift {
   transform: translate3d(calc(var(--dx, 0) * 1%), calc(var(--dy, 0) * 1%), 0) scale(var(--ds, 1));
 }
 .plane-shift-far {
   transform: translate3d(
-    calc(var(--mx, 0) * 5% + var(--dx, 0) * 1%),
-    calc(var(--my, 0) * 4% + var(--dy, 0) * 1%),
+    calc(var(--mx, 0) * 4.6% + var(--dx, 0) * 1%),
+    calc(var(--my, 0) * 3% + var(--dy, 0) * 1%),
     0
   );
 }
 .plane-shift-mid {
   transform: translate3d(
-    calc(var(--mx, 0) * 11% + var(--dx, 0) * 1%),
-    calc(var(--my, 0) * 8% + var(--dy, 0) * 1%),
+    calc(var(--mx, 0) * 12% + var(--dx, 0) * 1%),
+    calc(var(--my, 0) * 7.4% + var(--dy, 0) * 1%),
     0
   );
 }
 .plane-shift-accent {
   transform: translate3d(
-    calc(var(--mx, 0) * 18% + var(--dx, 0) * 1%),
-    calc(var(--my, 0) * 13% + var(--dy, 0) * 1%),
+    calc(var(--mx, 0) * 20% + var(--dx, 0) * 1%),
+    calc(var(--my, 0) * 12% + var(--dy, 0) * 1%),
     0
   );
 }
@@ -363,8 +372,8 @@ html { scrollbar-color: #4a3038 var(--bg); }
 }
 .photo-frame[data-shot="3"] {
   --stage-top: clamp(286px, 32.4vh, 304px);
-  --stage-left: clamp(28px, 2.4vw, 44px);
-  --stage-right: clamp(392px, 34.8vw, 516px);
+  --stage-left: clamp(196px, 14.4vw, 248px);
+  --stage-right: clamp(318px, 28vw, 420px);
   --shot-justify: flex-start;
   --shot-align: flex-end;
 }
@@ -381,9 +390,89 @@ html { scrollbar-color: #4a3038 var(--bg); }
   object-position: center bottom;
   background: transparent;
 }
+.photo-frame::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 10%;
+  bottom: -1%;
+  height: 11%;
+  background: radial-gradient(ellipse at center, rgba(7, 4, 6, 0.58), rgba(7, 4, 6, 0.18) 46%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+.photo-frame img { position: relative; z-index: 1; }
+.hero-suite { z-index: 0; pointer-events: none; overflow: hidden; }
+.hero-stack { z-index: 2; }
+.suite-near { z-index: 1; pointer-events: none; overflow: hidden; }
+.suite-read {
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7, 4, 6, 0.5), transparent 24%),
+    linear-gradient(90deg, rgba(7, 4, 6, 0.42), transparent 36%, transparent 72%, rgba(7, 4, 6, 0.28));
+}
+.suite-city-plane {
+  opacity: 0;
+  visibility: hidden;
+}
+.suite-city-plane.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+.suite-city {
+  position: absolute;
+  inset: -16% -10%;
+  width: 120%;
+  height: 132%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 54% 70%;
+  filter: brightness(0.68) saturate(0.88) contrast(1.04);
+}
+.suite-city[data-city="Bogotá"] {
+  top: -46%;
+  height: 172%;
+  object-position: 52% 94%;
+  filter: brightness(0.8) saturate(0.92) contrast(1.05);
+}
+.suite-city[data-city="Medellín"] { object-position: 50% 74%; }
+.suite-city[data-city="Cartagena"] {
+  inset: -58% -12% auto;
+  width: 124%;
+  height: 172%;
+  object-position: 50% 78%;
+  filter: brightness(1.08) saturate(1.04) contrast(1.08);
+}
+.suite-mid { z-index: 1; }
+.suite-satin {
+  position: absolute;
+  left: -22%;
+  bottom: -10%;
+  width: 176%;
+  height: auto;
+  max-width: none;
+  filter: brightness(0.8) saturate(0.94);
+}
+.suite-curtain {
+  position: absolute;
+  top: -44%;
+  height: 158%;
+  width: auto;
+  max-width: none;
+  filter: brightness(0.58) saturate(0.92);
+}
+.suite-curtain-izq {
+  left: 0;
+  transform: translateX(-68%);
+}
+.suite-curtain-der {
+  right: 0;
+  transform: translateX(68%);
+}
 .slide-media { z-index: 2; }
-.dossier { z-index: 4; }
-.hero-title { z-index: 3; }
+.dossier { z-index: 6; }
+.hero-title { z-index: 6; }
 .plane-scroll { z-index: 0; pointer-events: none; }
 .atmo { z-index: 0; }
 .plate { z-index: 0; }
@@ -397,8 +486,8 @@ html { scrollbar-color: #4a3038 var(--bg); }
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(7, 4, 6, 0.12), transparent 14%, transparent 70%, rgba(10, 6, 8, 0.22)),
-    linear-gradient(90deg, rgba(10, 6, 8, 0.1), transparent 22%);
+    linear-gradient(180deg, rgba(7, 4, 6, 0.08), transparent 16%, transparent 68%, rgba(10, 6, 8, 0.18)),
+    linear-gradient(90deg, rgba(10, 6, 8, 0.08), transparent 22%);
   pointer-events: none;
 }
 .hero-title {
@@ -455,7 +544,7 @@ html { scrollbar-color: #4a3038 var(--bg); }
   letter-spacing: -0.02em;
   line-height: 0.95;
   color: #fff;
-  text-shadow: 0 8px 24px rgba(7, 4, 6, 0.45);
+  text-shadow: 0 2px 10px rgba(7, 4, 6, 0.86), 0 10px 28px rgba(7, 4, 6, 0.55);
 }
 .dossier-2 {
   top: 148px;
@@ -470,9 +559,9 @@ html { scrollbar-color: #4a3038 var(--bg); }
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 3;
-  height: 26%;
-  background: linear-gradient(to top, #0a0608 0%, rgba(10, 6, 8, 0.42) 38%, transparent 100%);
+  z-index: 5;
+  height: 16%;
+  background: linear-gradient(to top, #0a0608 0%, rgba(10, 6, 8, 0.78) 46%, transparent 100%);
   pointer-events: none;
 }
 
@@ -545,12 +634,17 @@ html { scrollbar-color: #4a3038 var(--bg); }
   background: var(--accent);
 }
 .rail-caption p {
-  color: var(--text-soft);
+  color: #f7f2f4;
   font-size: 0.92rem;
   line-height: 1.45;
-  text-shadow: 0 8px 22px rgba(7, 4, 6, 0.72);
+  text-shadow:
+    0 1px 2px rgba(7, 4, 6, 0.96),
+    0 2px 10px rgba(7, 4, 6, 0.92),
+    0 8px 22px rgba(7, 4, 6, 0.78);
 }
 .rail-caption { animation: caption-in 420ms var(--out) 180ms both; }
+.hero-visual[data-scene="colombia"] .rail-copy { right: calc(100% + 168px); }
+.hero-visual[data-scene="colombia"] .rail-copy::after { width: 168px; }
 @keyframes caption-in {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
@@ -1920,6 +2014,8 @@ textarea::placeholder { color: var(--muted); }
     font-size: clamp(44px, 5.4vw, 68px);
     top: calc(var(--nav-h) + 20px);
   }
+  .suite-curtain-izq { transform: translateX(-72%); }
+  .suite-curtain-der { transform: translateX(72%); }
 }
 
 @media (max-width: 1320px) and (min-width: 1001px) {
@@ -1938,8 +2034,8 @@ textarea::placeholder { color: var(--muted); }
   .photo-frame[data-shot="3"] {
     --stage-top: clamp(236px, 33.2vh, 252px);
     --stage-bottom: clamp(112px, 16.2vh, 124px);
-    --stage-left: clamp(18px, 1.8vw, 28px);
-    --stage-right: clamp(458px, 38.4vw, 500px);
+    --stage-left: clamp(156px, 13vw, 188px);
+    --stage-right: clamp(430px, 36vw, 490px);
   }
 }
 
@@ -1962,10 +2058,71 @@ textarea::placeholder { color: var(--muted); }
   .brand-rule,
   .brand-place,
   .rail { display: none; }
+  .photo-parallax { transform: none; }
+  .plane-shift-far,
+  .plane-shift-mid,
+  .plane-shift-accent { transform: translate3d(calc(var(--dx, 0) * 1%), calc(var(--dy, 0) * 1%), 0); }
+  .suite-city {
+    inset: -14% -10%;
+    width: 120%;
+    height: 128%;
+    object-position: 54% 76%;
+  }
+  .suite-city[data-city="Bogotá"] {
+    top: -36%;
+    height: 158%;
+    object-position: 54% 72%;
+    filter: brightness(0.78) saturate(0.92) contrast(1.06);
+  }
+  .dossier,
+  .dossier-2 {
+    top: calc(var(--nav-h) + 118px);
+  }
+  .dossier-2 {
+    left: auto;
+    right: 28px;
+  }
+  .suite-city[data-city="Medellín"] {
+    top: -42%;
+    height: 168%;
+    object-position: 50% 86%;
+    filter: brightness(0.76) saturate(0.92) contrast(1.05);
+  }
+  .suite-city[data-city="Cartagena"] {
+    inset: -52% -14% auto;
+    width: 128%;
+    height: 168%;
+    object-position: 48% 76%;
+    filter: brightness(1.02) saturate(1) contrast(1.06);
+  }
+  .suite-curtain {
+    top: -36%;
+    height: 148%;
+    filter: brightness(0.52) saturate(0.88);
+  }
+  .suite-curtain-izq { transform: translateX(-74%); }
+  .suite-curtain-der { transform: translateX(74%); }
+  .suite-satin { left: -156%; width: 412%; bottom: -6%; }
+  .photo-frame,
+  .photo-frame[data-shot="1"],
+  .photo-frame[data-shot="2"],
+  .photo-frame[data-shot="3"] {
+    --stage-top: 196px;
+    --stage-right: 48px;
+    --stage-bottom: 368px;
+    --stage-left: 48px;
+    --shot-justify: center;
+    --shot-align: flex-end;
+  }
+  .suite-read {
+    background:
+      linear-gradient(180deg, rgba(7, 4, 6, 0.56), transparent 26%),
+      linear-gradient(90deg, rgba(7, 4, 6, 0.28), transparent 22%, transparent 78%, rgba(7, 4, 6, 0.28));
+  }
   .hero-mobile {
     position: absolute;
     right: 20px;
-    bottom: 132px;
+    bottom: 248px;
     left: clamp(20px, 7vw, 120px);
     z-index: 5;
     display: grid;
@@ -2042,7 +2199,7 @@ textarea::placeholder { color: var(--muted); }
     transform: none;
   }
   .photo-frame[data-shot="2"],
-  .photo-frame[data-shot="3"] { --shot-align: center; }
+  .photo-frame[data-shot="3"] { --shot-align: flex-end; }
   .photo-frame img { transform: none; }
   .hero-title {
     top: calc(var(--nav-h) + 16px);
@@ -2052,7 +2209,54 @@ textarea::placeholder { color: var(--muted); }
     letter-spacing: 0.012em;
     max-width: calc(100% - 28px);
   }
-  .dossier { display: none; }
+  .suite-city {
+    inset: -12% -16%;
+    width: 132%;
+    height: 124%;
+    object-position: 54% 74%;
+  }
+  .suite-city[data-city="Bogotá"] {
+    top: -22%;
+    height: 146%;
+    object-position: 56% 70%;
+    filter: brightness(0.76) saturate(0.9) contrast(1.05);
+  }
+  .suite-city[data-city="Medellín"] { object-position: 48% 82%; }
+  .dossier,
+  .dossier-2 {
+    display: grid;
+    top: calc(var(--nav-h) + 92px);
+    left: 16px;
+    right: auto;
+    width: auto;
+    text-align: left;
+    justify-items: start;
+  }
+  .dossier-city { font-size: 22px; }
+  .suite-city[data-city="Cartagena"] {
+    inset: -48% -18% auto;
+    width: 136%;
+    height: 164%;
+    object-position: 50% 74%;
+    filter: brightness(1.02) saturate(1) contrast(1.06);
+  }
+  .suite-curtain-izq { transform: translateX(-88%); }
+  .suite-curtain-der { transform: translateX(88%); }
+  .photo-frame,
+  .photo-frame[data-shot="1"],
+  .photo-frame[data-shot="2"],
+  .photo-frame[data-shot="3"] {
+    --stage-left: 28px;
+    --stage-right: 28px;
+  }
+  .photo-frame[data-shot="2"],
+  .photo-frame[data-shot="3"] {
+    --stage-left: 40px;
+    --stage-right: 32px;
+  }
+  .suite-satin { left: -128%; width: 390%; bottom: -10%; filter: brightness(0.78) saturate(0.92); }
+  .hero-fade { height: 14%; }
+  .photo-frame::after { height: 9%; bottom: 0; }
   .hero-line { flex-wrap: wrap; }
   .search-pill .tile-btn,
   .search-pill .tile-q { min-height: 52px; padding-top: 8px; padding-bottom: 8px; }
@@ -2121,6 +2325,11 @@ textarea::placeholder { color: var(--muted); }
   .photo-ken,
   .photo-parallax,
   .photo-drift,
+  .photo-scroll,
+  .plane-scroll,
+  .plane-shift-far,
+  .plane-shift-mid,
+  .plane-shift-accent,
   .rail-caption,
   .portrait,
   .portrait.is-in {
