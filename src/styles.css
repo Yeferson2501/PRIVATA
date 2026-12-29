@@ -860,17 +860,29 @@ html { scrollbar-color: #4a3038 var(--bg); }
   background: #101014;
   border-color: rgba(197, 200, 206, 0.45);
 }
-.portrait-look-plata {
-  box-shadow: inset 0 0 0 1px rgba(197, 200, 206, 0.38);
+.portrait-look-plata::after,
+.portrait-look-oro::after,
+.portrait-look-diamante::after,
+.portrait-look-top::after,
+.portrait.is-boosted::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
 }
-.portrait-look-oro {
+.portrait-look-plata::after {
+  box-shadow: inset 0 0 0 1px rgba(210, 214, 220, 0.78);
+}
+.portrait-look-oro::after {
   box-shadow: inset 0 0 0 1.5px #d4b36a;
 }
-.portrait-look-diamante {
-  box-shadow: inset 0 0 0 1.5px #d7eefc, inset 0 0 0 3px rgba(154, 216, 255, 0.35);
+.portrait-look-diamante::after {
+  box-shadow: inset 0 0 0 1.5px #d7eefc, inset 0 0 0 2.5px #9ad8ff;
 }
-.portrait-look-top,
-.portrait.is-boosted {
+.portrait-look-top::after,
+.portrait.is-boosted::after {
   box-shadow: inset 0 0 0 1.5px #ff4d93;
 }
 .boost-timer {
