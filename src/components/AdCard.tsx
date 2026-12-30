@@ -43,6 +43,7 @@ export function AdCard({
   const reduce = useReducedMotion()
   const saved = favorites.has(ad.id)
   const cardRef = useRef<HTMLElement>(null)
+  const photoRef = useRef<HTMLSpanElement>(null)
   const [shown, setShown] = useState(reduce)
   const [settled, setSettled] = useState(reduce)
   const [pop, setPop] = useState(false)
@@ -63,6 +64,8 @@ export function AdCard({
     : compact
       ? 'Tu anuncio'
       : `${categoryLabel(ad.category)} · Tu anuncio`
+
+  const line = `${age ? `${age} años` : ad.demo ? '21+' : 'Tu anuncio'} · ${ad.city}`
 
   useEffect(() => {
     if (reduce) {
@@ -87,7 +90,7 @@ export function AdCard({
   function open(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
     if (reduce) return
-    const node = cardRef.current
+    const node = photoRef.current
     if (!node) return
     event.preventDefault()
     start({ id: ad.id, src: cover.src, position: cover.position, from: node.getBoundingClientRect() })
@@ -114,7 +117,9 @@ export function AdCard({
       }}
     >
       <Link className="portrait-link" to={`/anuncio/${ad.id}`} onClick={open}>
-        <img className="portrait-img" src={cover.src} alt="" style={{ objectPosition: cover.position }} />
+        <span className="portrait-photo" ref={photoRef}>
+          <img className="portrait-img" src={cover.src} alt="" style={{ objectPosition: cover.position }} />
+        </span>
         <span className="price-pill">{cop(ad.price)}</span>
         <span className="card-badges">
           {boosted ? (
@@ -133,6 +138,13 @@ export function AdCard({
           </span>
           <span className="portrait-tag">{tag}</span>
           {ad.reviewCount > 0 ? <Stars value={ad.rating} size={scale.star} /> : <span className="portrait-tag">Sin reseñas</span>}
+          {ad.reviewCount > 0 ? (
+            <span className="portrait-rating" aria-label={`${ratingText(ad.rating)} de 5`}>
+              <Icon name="star" size={13} filled />
+              {ratingText(ad.rating)}
+            </span>
+          ) : null}
+          <span className="portrait-line">{line}</span>
         </span>
       </Link>
       <button
