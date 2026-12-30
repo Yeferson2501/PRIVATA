@@ -7,7 +7,6 @@ import { categoryLabel, cop, planLabel, planOf, ratingText } from '../lib/format
 import { ageFor, coverFor } from '../lib/media'
 import { useReducedMotion } from '../lib/motion'
 import type { Ad, PlanId } from '../types'
-import { BoostCountdown } from './BoostCountdown'
 import { Icon } from './Icons'
 
 function Stars({ value, size }: { value: number; size: number }) {
@@ -127,7 +126,6 @@ export function AdCard({
         </span>
         <span className="portrait-shade" aria-hidden="true" />
         <span className="portrait-copy">
-          {boosted && ad.topBoost?.boostedAt ? <BoostCountdown boostedAt={ad.topBoost.boostedAt} /> : null}
           <span className="portrait-name">{ad.name}</span>
           <span className="portrait-city">
             <Icon name="pin" size={scale.pin} />
