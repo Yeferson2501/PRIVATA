@@ -816,25 +816,28 @@ html { scrollbar-color: #4a3038 var(--bg); }
 .portrait-look-diamante::after {
   box-shadow: inset 0 0 0 1.5px #d7eefc, inset 0 0 0 2.5px #9ad8ff;
 }
+.portrait-look-top,
+.portrait.is-boosted {
+  box-shadow:
+    0 0 10px rgba(240, 150, 128, 0.3),
+    0 0 30px rgba(196, 62, 98, 0.36);
+  transition: box-shadow 0.4s var(--out);
+}
+.portrait-look-top:hover,
+.portrait.is-boosted:hover,
+.portrait-look-top:focus-within,
+.portrait.is-boosted:focus-within {
+  box-shadow:
+    0 0 12px rgba(244, 164, 140, 0.42),
+    0 0 38px rgba(196, 62, 98, 0.5);
+}
 .portrait-look-top::after,
 .portrait.is-boosted::after {
-  box-shadow: inset 0 0 0 1.5px #ff4d93;
-}
-.boost-timer {
-  display: inline-flex;
-  align-items: center;
-  width: max-content;
-  margin-bottom: 2px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 194, 168, 0.55);
-  background: #c41068;
-  color: #fff7f2;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  padding: 2px;
+  background: linear-gradient(145deg, #ffe9dc 0%, #eeb09a 24%, #b8655c 50%, #f3bda6 76%, #ffe3d3 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .portrait-shade {
   position: absolute;
@@ -880,7 +883,6 @@ html { scrollbar-color: #4a3038 var(--bg); }
 .portrait-oro .badge-top,
 .portrait-oro .badge-plan { padding: 2px 6px; font-size: 0.58rem; letter-spacing: 0.08em; }
 .portrait-oro .portrait-copy { right: 10px; bottom: 10px; left: 10px; gap: 2px; }
-.portrait-oro .boost-timer { padding: 2px 6px; font-size: 0.68rem; }
 .portrait-oro .portrait-name { font-size: 0.94rem; }
 .portrait-oro .portrait-city,
 .portrait-oro .portrait-tag { font-size: 0.74rem; }
@@ -891,7 +893,6 @@ html { scrollbar-color: #4a3038 var(--bg); }
 .portrait-plata .badge-top,
 .portrait-plata .badge-plan { padding: 2px 5px; font-size: 0.54rem; letter-spacing: 0.08em; }
 .portrait-plata .portrait-copy { right: 8px; bottom: 8px; left: 8px; gap: 1px; }
-.portrait-plata .boost-timer { padding: 1px 6px; font-size: 0.62rem; }
 .portrait-plata .portrait-name { font-size: 0.84rem; }
 .portrait-plata .portrait-city,
 .portrait-plata .portrait-tag { font-size: 0.68rem; }

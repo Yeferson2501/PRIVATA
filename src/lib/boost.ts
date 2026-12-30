@@ -19,14 +19,6 @@ export function remainingBoostMs(ad: { topBoost?: TopBoost | null }, now = Date.
   return Math.max(0, started + BOOST_DURATION_MS - now)
 }
 
-/** Reloj `MM:SS` del tiempo restante. */
-export function formatBoostClock(ms: number): string {
-  const total = Math.max(0, Math.ceil(ms / 1000))
-  const minutes = Math.floor(total / 60)
-  const seconds = total % 60
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
-}
-
 /** Boost activo y todavía dentro de la ventana de 30 minutos. */
 export function isTopBoosted(ad: { topBoost?: TopBoost | null }, now = Date.now()): boolean {
   return remainingBoostMs(ad, now) > 0
@@ -52,7 +44,7 @@ export function topQueue(ads: Ad[], now = Date.now()): Ad[] {
 }
 
 /**
- * Recalcula los boosts demo al cargar la página para que el contador
+ * Recalcula los boosts demo al cargar la página para que el tiempo restante
  * siempre caiga en 01:00–29:59, respetando el orden FIFO original.
  * El primero de la cola tiene menos tiempo restante; el último, cerca de 29:xx.
  */
