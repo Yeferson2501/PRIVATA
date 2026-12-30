@@ -13,6 +13,12 @@ export const SALON = {
 export const MODEL_SIZES =
   '(max-width: 640px) 86vw, (max-width: 1000px) min(64vw, 520px), (max-width: 1200px) min(48vw, 640px), min(46vw, 700px)'
 
+const MODEL_2_SIZES =
+  '(max-width: 640px) 104vw, (max-width: 1000px) min(80vw, 645px), (max-width: 1200px) min(60vw, 794px), min(58vw, 868px)'
+
+const MODEL_3_SIZES =
+  '(max-width: 640px) 106vw, (max-width: 1000px) min(90vw, 728px), (max-width: 1200px) min(68vw, 896px), min(65vw, 980px)'
+
 export type Slide = {
   id: string
   image: string
@@ -41,7 +47,7 @@ export const SLIDES: Slide[] = [
     id: 'compania',
     image: asset('hero/slide-2.webp'),
     imageSrcSet: `${asset('hero/slide-2-1000.webp')} 1000w, ${asset('hero/slide-2.webp')} 2000w`,
-    imageSizes: MODEL_SIZES,
+    imageSizes: MODEL_2_SIZES,
     width: 2000,
     height: 1435,
     thumb: asset('hero/thumb-2.webp'),
@@ -52,7 +58,7 @@ export const SLIDES: Slide[] = [
     id: 'colombia',
     image: asset('hero/slide-3.webp'),
     imageSrcSet: `${asset('hero/slide-3-1000.webp')} 1000w, ${asset('hero/slide-3.webp')} 2000w`,
-    imageSizes: MODEL_SIZES,
+    imageSizes: MODEL_3_SIZES,
     width: 2000,
     height: 1201,
     thumb: asset('hero/thumb-3.webp'),

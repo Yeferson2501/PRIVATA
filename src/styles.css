@@ -282,6 +282,9 @@ html { scrollbar-color: #4a3038 var(--bg); }
   --salon-overscan: 1.08;
   --floor-contact: 78%;
   --model-w: min(46vw, 700px);
+  --shot-2: 1.24;
+  --shot-3: 1.4;
+  --shot-drop: 3%;
 }
 .hero-stack,
 .slide,
@@ -319,19 +322,27 @@ html { scrollbar-color: #4a3038 var(--bg); }
   object-fit: fill;
 }
 .photo-frame {
+  --shot-w: var(--model-w);
+  --shot-floor: var(--floor-contact);
   position: absolute;
   left: 50%;
-  width: var(--model-w);
+  width: var(--shot-w);
   transform: translateX(-50%);
 }
 .photo-frame[data-shot="1"] {
-  top: calc(var(--floor-contact) - var(--model-w) * 1760 / 2000);
+  top: calc(var(--shot-floor) - var(--shot-w) * 1760 / 2000);
 }
+.photo-frame[data-shot="2"],
+.photo-frame[data-shot="3"] { --shot-floor: calc(var(--floor-contact) + var(--shot-drop)); }
 .photo-frame[data-shot="2"] {
-  top: calc(var(--floor-contact) - var(--model-w) * 1351 / 2000);
+  --shot-w: calc(var(--model-w) * var(--shot-2));
+  left: 49%;
+  top: calc(var(--shot-floor) - var(--shot-w) * 1351 / 2000);
 }
 .photo-frame[data-shot="3"] {
-  top: calc(var(--floor-contact) - var(--model-w) * 1106 / 2000);
+  --shot-w: calc(var(--model-w) * var(--shot-3));
+  left: 48%;
+  top: calc(var(--shot-floor) - var(--shot-w) * 1106 / 2000);
 }
 .thumb img,
 .portrait-img,
@@ -1863,6 +1874,9 @@ textarea::placeholder { color: var(--muted); }
   .hero-visual {
     --model-w: min(42vw, 540px);
     --floor-contact: 80%;
+    --shot-2: 1.16;
+    --shot-3: 1.34;
+    --shot-drop: 1%;
   }
   .hero-title {
     top: calc(var(--nav-h) + 16px);
@@ -1880,6 +1894,7 @@ textarea::placeholder { color: var(--muted); }
   .hero-visual {
     --model-w: min(64vw, 520px);
     --floor-contact: 71%;
+    --shot-drop: 0%;
   }
   .hero-mobile {
     position: absolute;
@@ -1953,7 +1968,12 @@ textarea::placeholder { color: var(--muted); }
   .hero-visual {
     --model-w: 86vw;
     --floor-contact: 80%;
+    --shot-2: 1.18;
+    --shot-3: 1.2;
+    --shot-drop: 1%;
   }
+  .photo-frame[data-shot="2"],
+  .photo-frame[data-shot="3"] { left: 50.5%; }
   .hero-title {
     top: calc(var(--nav-h) + 16px);
     left: 16px;
