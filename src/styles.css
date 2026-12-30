@@ -743,6 +743,9 @@ html { scrollbar-color: #4a3038 var(--bg); }
   to { opacity: 1; transform: none; }
 }
 .portrait-link { position: absolute; inset: 0; z-index: 2; color: inherit; text-decoration: none; }
+.portrait-photo { position: absolute; inset: 0; overflow: hidden; }
+.portrait-rating,
+.portrait-line { display: none; }
 .portrait-img { transform: scale(1.02); transition: transform 1.1s var(--out); }
 .price-pill {
   position: absolute;
@@ -2040,12 +2043,91 @@ textarea::placeholder { color: var(--muted); }
   .scrim { padding-bottom: 76px; }
 }
 
-@media (max-width: 420px) {
-  .ad-grid { grid-template-columns: 1fr; }
-  .ad-grid-top { grid-template-columns: 1fr; }
-  .ad-grid-diamante { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ad-grid-oro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ad-grid-plata { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Tarjetas en celular: dos columnas, foto 2:3 y datos debajo */
+@media (max-width: 640px) {
+  .ad-grid,
+  .ad-grid-top,
+  .ad-grid-diamante,
+  .ad-grid-oro,
+  .ad-grid-plata {
+    gap: 8px;
+    margin-right: calc(10px - clamp(20px, 7vw, 120px));
+    margin-left: calc(10px - clamp(20px, 7vw, 120px));
+  }
+  .plan-head { padding-right: 12px; padding-left: 12px; }
+  .plan-block { gap: 10px; }
+  .ad-grid .portrait { --card-info: 62px; aspect-ratio: auto; border-radius: 10px; }
+  .ad-grid .portrait-link { position: relative; inset: auto; display: block; }
+  .ad-grid .portrait-photo { position: relative; inset: auto; display: block; aspect-ratio: 2 / 3; }
+  .ad-grid .portrait-shade { display: none; }
+  .ad-grid .price-pill { top: 8px; right: 8px; left: auto; padding: 4px 8px; font-size: 0.78rem; }
+  .ad-grid .card-badges { top: 9px; left: 8px; max-width: calc(100% - 98px); gap: 4px; }
+  .ad-grid .badge-top,
+  .ad-grid .badge-plan { padding: 3px 7px; font-size: 0.6rem; letter-spacing: 0.06em; }
+  .ad-grid .portrait .heart {
+    top: auto;
+    right: 8px;
+    bottom: calc(var(--card-info) + 8px);
+    width: 36px;
+    height: 36px;
+  }
+  .ad-grid .portrait-copy {
+    position: static;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    gap: 3px 8px;
+    height: var(--card-info);
+    padding: 0 10px;
+  }
+  .ad-grid .portrait-city,
+  .ad-grid .portrait-tag,
+  .ad-grid .portrait-copy .stars { display: none; }
+  .ad-grid .portrait-name { font-size: 0.92rem; }
+  .ad-grid .portrait-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .ad-grid .portrait-rating svg { color: var(--peach-light); }
+  .ad-grid .portrait-line {
+    display: block;
+    grid-column: 1 / -1;
+    overflow: hidden;
+    color: var(--text-soft);
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Celulares angostos: la calificación pasa a la foto para no cortar el nombre */
+@media (max-width: 380px) {
+  .ad-grid .price-pill { padding: 3px 6px; font-size: 0.7rem; }
+  .ad-grid .card-badges { max-width: calc(100% - 88px); }
+  .ad-grid .badge-top,
+  .ad-grid .badge-plan { padding: 3px 5px; font-size: 0.52rem; letter-spacing: 0.03em; }
+  .ad-grid .portrait-name { grid-column: 1 / -1; }
+  .ad-grid .portrait-line { font-size: 0.75rem; }
+  .ad-grid .portrait-rating {
+    position: absolute;
+    bottom: calc(var(--card-info) + 8px);
+    left: 8px;
+    padding: 3px 7px;
+    border-radius: 8px;
+    background: rgba(10, 6, 8, 0.82);
+    font-size: 0.72rem;
+  }
+}
+@media (max-width: 340px) {
+  .ad-grid .price-pill { padding: 3px 5px; font-size: 0.64rem; }
+  .ad-grid .card-badges { left: 7px; }
+  .ad-grid .badge-top,
+  .ad-grid .badge-plan { padding: 3px 4px; font-size: 0.48rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
